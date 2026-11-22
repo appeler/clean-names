@@ -6,7 +6,7 @@ setup(name="clean-names",
       description="Clean a list of names",
       license="MIT",
       install_requires=["nameparser"],
-      author_email="gsood07@gmail.com",
+
       url="http://github.com/soodoku/clean-names",
       packages=find_packages(),
       keywords="human names",
