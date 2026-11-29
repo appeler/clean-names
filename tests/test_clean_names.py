@@ -1,0 +1,115 @@
+"""Tests for clean_names parsing, CSV processing, and CLI."""
+
+from __future__ import annotations
+
+import csv
+from pathlib import Path
+
+import pytest
+
+from clean_names import CleanedName, clean_name, process_name_list
+from clean_names.cli import main
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_clean_name_basic_comma_format() -> None:
+    result = clean_name("HALL, GUS")
+    assert result == [CleanedName(first="GUS", middle="", last="HALL")]
+
+
+def test_clean_name_middle_initial_and_suffix() -> None:
+    result = clean_name("BROWN, EDMUND G JR")
+    assert result == [
+        CleanedName(first="EDMUND", middle="G.", last="BROWN", suffix="JR.")
+    ]
+
+
+def test_clean_name_strips_parentheticals_and_quotes() -> None:
+    result = clean_name('Smith, John "Johnny" (Rep.)')
+    assert len(result) == 1
+    assert result[0].first == "John"
+    assert result[0].last == "Smith"
+
+
+def test_clean_name_splits_joint_names() -> None:
+    result = clean_name("Jane Doe & John Smith")
+    assert [(r.first, r.last) for r in result] == [
+        ("Jane", "Doe"),
+        ("John", "Smith"),
+    ]
+
+
+def test_clean_name_roman_numeral() -> None:
+    result = clean_name("George Bush III")
+    assert len(result) == 1
+    assert result[0].first == "George"
+    assert result[0].last == "Bush"
+    assert result[0].roman_numeral == "III"
+
+
+def test_clean_name_empty_input() -> None:
+    assert clean_name("   ") == []
+
+
+def test_process_name_list_matches_sample_output(tmp_path: Path) -> None:
+    sample_in = REPO_ROOT / "sample_input.csv"
+    sample_expected = REPO_ROOT / "sample_output.csv"
+    out_file = tmp_path / "out.csv"
+
+    rows = process_name_list(sample_in, outfile=out_file, col="Name")
+    assert len(rows) == 9
+
+    with sample_expected.open(encoding="utf-8", newline="") as f:
+        expected_rows = list(csv.DictReader(f))
+    with out_file.open(encoding="utf-8", newline="") as f:
+        actual_rows = list(csv.DictReader(f))
+
+    assert len(actual_rows) == len(expected_rows)
+    check_cols = [
+        "uniqid",
+        "FirstName",
+        "MiddleInitial/Name",
+        "LastName",
+        "RomanNumeral",
+        "Title",
+        "Suffix",
+    ]
+    for actual, expected in zip(actual_rows, expected_rows, strict=True):
+        for col in check_cols:
+            assert actual[col] == expected[col], (
+                f"Mismatch on {col}: {actual} vs {expected}"
+            )
+
+
+def test_process_name_list_deduplicates_by_default(tmp_path: Path) -> None:
+    infile = tmp_path / "dups.csv"
+    infile.write_text(
+        'Name\n"HALL, GUS"\nGus Hall\n"UDALL, MORRIS K."\n', encoding="utf-8"
+    )
+
+    deduped = process_name_list(infile)
+    assert len(deduped) == 2
+
+    all_rows = process_name_list(infile, include_all=True)
+    assert len(all_rows) == 3
+
+
+def test_process_name_list_missing_column_raises(tmp_path: Path) -> None:
+    infile = tmp_path / "bad.csv"
+    infile.write_text("Other\nHALL, GUS\n", encoding="utf-8")
+
+    with pytest.raises(KeyError, match="Name"):
+        process_name_list(infile)
+
+
+def test_cli_end_to_end(tmp_path: Path) -> None:
+    out_file = tmp_path / "cli_out.csv"
+    exit_code = main([str(REPO_ROOT / "sample_input.csv"), "-o", str(out_file)])
+    assert exit_code == 0
+    assert out_file.exists()
+    with out_file.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 9
+    assert rows[0]["FirstName"] == "GUS"
+    assert rows[0]["LastName"] == "HALL"
