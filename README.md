@@ -1,9 +1,7 @@
 # clean-names
 
-[![PyPI](https://img.shields.io/pypi/v/clean-names)](https://pypi.org/project/clean-names/)
 [![CI](https://github.com/appeler/clean-names/actions/workflows/ci.yml/badge.svg)](https://github.com/appeler/clean-names/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/pypi/pyversions/clean-names)](https://pypi.org/project/clean-names/)
-[![Downloads](https://static.pepy.tech/badge/clean-names)](https://pepy.tech/projects/clean-names)
+[![Docs](https://github.com/appeler/clean-names/actions/workflows/docs.yml/badge.svg)](https://github.com/appeler/clean-names/actions/workflows/docs.yml)
 
 Clean, normalize, parse, and deduplicate lists of dirty human names in CSV files or Python.
 
@@ -113,4 +111,4 @@ Originally built to clean candidate names in CF-Scores from the [Database on Ide
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](https://github.com/appeler/clean-names/blob/master/LICENSE).
