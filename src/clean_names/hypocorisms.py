@@ -24,6 +24,7 @@ Why curated instead of depending on ``carltonnorthern/nicknames`` or
 
 from __future__ import annotations
 
+import csv
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -313,6 +314,40 @@ def get_hypocorism_table(
                 f"Unsupported hypocorism language {lang!r}. Supported: {supported}"
             )
         entries.extend(_LANGUAGE_ENTRIES[key])
+    return HypocorismTable.from_pairs(entries)
+
+
+def load_hypocorisms_csv(
+    path: str | Path,
+    *,
+    tiers: Sequence[str] = ("dedup_safe", "search_only"),
+    languages: Sequence[str] | None = None,
+) -> HypocorismTable:
+    """Load the 13-column CSV produced by ``scripts/build_hypocorisms.py``.
+
+    Args:
+        path: Path to the pipeline-generated CSV.
+        tiers: Allowed ``tier`` values (default excludes ``"archaic"``).
+        languages: Optional language filter (e.g. ``("en", "es")``).
+    """
+    allowed_tiers = {t.strip().lower() for t in tiers}
+    allowed_langs = (
+        {lang.strip().lower() for lang in languages} if languages is not None else None
+    )
+    entries: list[tuple[list[str], list[str]]] = []
+    with Path(path).open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            lang = (row.get("lang") or "").strip().lower()
+            tier = (row.get("tier") or "").strip().lower()
+            if allowed_langs is not None and lang not in allowed_langs:
+                continue
+            if tier and tier not in allowed_tiers:
+                continue
+            can = (row.get("canonical_key") or row.get("canonical") or "").strip()
+            var = (row.get("variant_key") or row.get("variant") or "").strip()
+            if can and var:
+                entries.append(([can], [var]))
     return HypocorismTable.from_pairs(entries)
 
 

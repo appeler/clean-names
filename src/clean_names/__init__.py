@@ -20,6 +20,7 @@ from clean_names.hypocorisms import (
     get_hypocorism_table,
     get_nicknames,
     load_hypocorism_table,
+    load_hypocorisms_csv,
 )
 from clean_names.models import CleanedName
 from clean_names.parsers import (
@@ -64,6 +65,7 @@ __all__ = [
     "is_ambiguous",
     "is_placeholder",
     "load_hypocorism_table",
+    "load_hypocorisms_csv",
     "normalize_raw_name",
     "normalize_unicode",
     "process_name_list",
