@@ -150,17 +150,21 @@ def test_kaikki_pipeline_extraction_tiering_and_csv_loader(tmp_path: Path) -> No
     )
     assert exit_code == 0
 
-    # dedup_safe only: Pepe -> JOSE, Paco/Paquito -> FRANCISCO, Bill -> WILLIAM
-    dedup_table = load_hypocorisms_csv(out_csv, tiers=("dedup_safe",))
+    # Modern dedup_only: Pepe -> JOSE, Paco/Paquito -> FRANCISCO, Bill -> WILLIAM
+    dedup_table = load_hypocorisms_csv(out_csv, dedup_only=True, include_archaic=False)
     assert dedup_table.canonicalize("Pepe") == "JOSE"
     assert dedup_table.canonicalize("Paquito") == "FRANCISCO"
     assert dedup_table.canonicalize("Bill") == "WILLIAM"
-    # Beto (ambiguous), Luismi (multi-word), Wilcock (archaic) excluded from dedup_safe
+    # Beto (ambiguous), Luismi (multi-word), Wilcock (archaic) excluded
     assert dedup_table.canonicalize("Beto") == "BETO"
     assert dedup_table.canonicalize("Wilcock") == "WILCOCK"
 
-    # search_only + dedup_safe includes Beto and Luismi, still excludes archaic Wilcock
-    search_table = load_hypocorisms_csv(out_csv, tiers=("dedup_safe", "search_only"))
+    # Historical dedup_only: Wilcock IS both is_archaic=true AND dedup_safe=true!
+    hist_dedup = load_hypocorisms_csv(out_csv, dedup_only=True, include_archaic=True)
+    assert hist_dedup.canonicalize("Wilcock") == "WILLIAM"
+
+    # Modern search expansion (default): includes Beto & Luismi, excludes Wilcock
+    search_table = load_hypocorisms_csv(out_csv)
     assert search_table.canonicals_for("Beto") == ("ALBERTO", "ROBERTO")
     assert search_table.canonicals_for("Luismi") == ("LUIS MIGUEL",)
     assert search_table.canonicals_for("Wilcock") == ()

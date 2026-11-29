@@ -320,17 +320,19 @@ def get_hypocorism_table(
 def load_hypocorisms_csv(
     path: str | Path,
     *,
-    tiers: Sequence[str] = ("dedup_safe", "search_only"),
+    dedup_only: bool = False,
+    include_archaic: bool = False,
     languages: Sequence[str] | None = None,
 ) -> HypocorismTable:
-    """Load the 13-column CSV produced by ``scripts/build_hypocorisms.py``.
+    """Load the 14-column CSV produced by ``scripts/build_hypocorisms.py``.
 
     Args:
         path: Path to the pipeline-generated CSV.
-        tiers: Allowed ``tier`` values (default excludes ``"archaic"``).
+        dedup_only: If ``True``, keep only rows marked ``dedup_safe=true``.
+        include_archaic: If ``True``, include rows marked ``is_archaic=true``
+            (useful for historical corpora); defaults to ``False``.
         languages: Optional language filter (e.g. ``("en", "es")``).
     """
-    allowed_tiers = {t.strip().lower() for t in tiers}
     allowed_langs = (
         {lang.strip().lower() for lang in languages} if languages is not None else None
     )
@@ -339,10 +341,13 @@ def load_hypocorisms_csv(
         reader = csv.DictReader(f)
         for row in reader:
             lang = (row.get("lang") or "").strip().lower()
-            tier = (row.get("tier") or "").strip().lower()
             if allowed_langs is not None and lang not in allowed_langs:
                 continue
-            if tier and tier not in allowed_tiers:
+            is_archaic = (row.get("is_archaic") or "").strip().lower() == "true"
+            dedup_safe = (row.get("dedup_safe") or "").strip().lower() == "true"
+            if is_archaic and not include_archaic:
+                continue
+            if dedup_only and not dedup_safe:
                 continue
             can = (row.get("canonical_key") or row.get("canonical") or "").strip()
             var = (row.get("variant_key") or row.get("variant") or "").strip()

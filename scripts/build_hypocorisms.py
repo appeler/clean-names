@@ -2,14 +2,16 @@
 
 Extracts language-tagged given-name diminutives/hypocorisms from Kaikki.org
 ``pos-name`` JSONL dumps and calibrates each pair against a real-world
-first-name frequency table (e.g. voter rolls or SSA/INE vital statistics) to
-classify every edge into:
+first-name frequency table (e.g. voter rolls or SSA/INE vital statistics).
 
-- ``dedup_safe``: unambiguous modern hypocorism safe for deduplication
-- ``search_only``: valid hypocorism that is multi-canonical or a common
-  standalone legal first name (use for search expansion, not silent dedup)
-- ``archaic``: tagged archaic/dated/obsolete/historical/rare or below modern
-  frequency floor
+Each edge carries two orthogonal boolean flags instead of a single mutually
+exclusive tier:
+
+- ``is_archaic``: tagged archaic/dated/obsolete/historical/rare in Wiktionary
+  or below the modern frequency floor (useful to keep for historical corpora
+  and exclude for modern corpora).
+- ``dedup_safe``: unambiguous (``canonical_count == 1``), single-word
+  canonical, alphabetic variant of length >= 3, and low standalone-name ratio.
 """
 
 from __future__ import annotations
@@ -68,7 +70,8 @@ CSV_COLUMNS = (
     "tags",
     "canonical_count",
     "standalone_ratio",
-    "tier",
+    "is_archaic",
+    "dedup_safe",
     "source",
 )
 
@@ -101,7 +104,8 @@ class ScoredEdge:
     tags: str
     canonical_count: int
     standalone_ratio: float
-    tier: str
+    is_archaic: bool
+    dedup_safe: bool
     source: str
 
     def to_row(self) -> dict[str, str]:
@@ -118,7 +122,8 @@ class ScoredEdge:
             "tags": self.tags,
             "canonical_count": str(self.canonical_count),
             "standalone_ratio": f"{self.standalone_ratio:.4f}",
-            "tier": self.tier,
+            "is_archaic": "true" if self.is_archaic else "false",
+            "dedup_safe": "true" if self.dedup_safe else "false",
             "source": self.source,
         }
 
@@ -332,14 +337,19 @@ def score_and_tier_edges(
         non_tagged_canonicals = {
             _norm_key(e.canonical) for e in group if not (set(e.tags) & ARCHAIC_TAGS)
         }
+        all_canonicals = {_norm_key(e.canonical) for e in group}
         if max_can_freq >= 500:
             significant_canonicals = {
                 _norm_key(e.canonical)
                 for e, f in non_archaic_freqs
                 if f >= max_can_freq * minor_canonical_share
             }
-        else:
+        elif non_tagged_canonicals:
             significant_canonicals = non_tagged_canonicals
+        else:
+            # All senses for this variant are archaic (e.g. Dickon -> Richard):
+            # count ambiguity across the archaic canonicals themselves.
+            significant_canonicals = all_canonicals
         canonical_count = len(significant_canonicals)
 
         for edge in sorted(group, key=lambda e: _norm_key(e.canonical)):
@@ -352,6 +362,7 @@ def score_and_tier_edges(
                 and can_freq < min_canonical_freq
                 and var_freq < 5
             )
+            is_archaic = is_tagged_archaic or is_low_freq
 
             denom = var_freq + can_freq
             standalone_ratio = (var_freq / denom) if denom > 0 else 0.0
@@ -359,21 +370,15 @@ def score_and_tier_edges(
             is_clean_dedup_variant = (
                 len(var_key) >= min_dedup_variant_len
                 and edge.variant.replace(" ", "").isalpha()
-                and (not frequencies or var_freq >= min_variant_freq)
+                and (not frequencies or is_archaic or var_freq >= min_variant_freq)
             )
-
-            if is_tagged_archaic or is_low_freq:
-                tier = "archaic"
-            elif (
+            dedup_safe = (
                 " " not in can_key
                 and is_clean_dedup_variant
                 and canonical_count == 1
                 and can_key in significant_canonicals
                 and standalone_ratio <= max_standalone_ratio
-            ):
-                tier = "dedup_safe"
-            else:
-                tier = "search_only"
+            )
 
             scored.append(
                 ScoredEdge(
@@ -388,7 +393,8 @@ def score_and_tier_edges(
                     tags=";".join(edge.tags),
                     canonical_count=canonical_count,
                     standalone_ratio=standalone_ratio,
-                    tier=tier,
+                    is_archaic=is_archaic,
+                    dedup_safe=dedup_safe,
                     source=source,
                 )
             )
