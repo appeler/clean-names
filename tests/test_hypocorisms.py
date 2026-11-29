@@ -1,41 +1,85 @@
-"""Tests for the shared hypocorism (nickname <-> canonical first name) table."""
+"""Tests for the shared English + Spanish hypocorism tables."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from clean_names import (
     DEFAULT_HYPOCORISMS,
+    ENGLISH_HYPOCORISMS,
+    SPANISH_HYPOCORISMS,
     canonical_names,
     canonicalize_first_name,
+    get_hypocorism_table,
     get_nicknames,
     load_hypocorism_table,
     process_name_list,
 )
 
 
-def test_default_nicknames_for_canonical() -> None:
-    assert get_nicknames("Elizabeth") == ("BETSY", "LIZ")
-    assert get_nicknames("Robert") == ("BOB", "BOBBY", "ROB")
-    assert get_nicknames("Stephen") == ("STEVE",)
+def test_default_nicknames_for_english_and_spanish_canonicals() -> None:
+    assert get_nicknames("Elizabeth") == (
+        "BETH",
+        "BETSY",
+        "BETTY",
+        "ELIZA",
+        "LIZ",
+        "LIZZIE",
+    )
+    assert get_nicknames("Robert") == ("BOB", "BOBBY", "ROB", "ROBBIE", "ROBBY")
+    assert get_nicknames("Stephen") == ("STEVE", "STEVIE")
+    assert get_nicknames("Francisco") == ("CURRO", "FRAN", "KIKO", "PACO", "PANCHO")
+    assert get_nicknames("José") == ("CHEO", "CHEPE", "PEPE")
+    assert get_nicknames("Guadalupe") == ("LUPE", "LUPITA")
     assert get_nicknames("UnknownName") == ()
 
 
 def test_default_canonicals_for_nickname() -> None:
     assert canonical_names("Bob") == ("ROBERT",)
+    assert canonical_names("Bill") == ("WILLIAM",)
     assert canonical_names("Liz") == ("ELIZABETH",)
-    assert canonical_names("Al") == ("ALBERT", "ALFRED")
+    assert canonical_names("Al") == ("ALBERT", "ALEXANDER", "ALFRED")
     assert canonical_names("Pat") == ("PATRICIA", "PATRICK")
+    assert canonical_names("Pepe") == ("JOSE",)
+    assert canonical_names("Paco") == ("FRANCISCO",)
+    assert canonical_names("Chuy") == ("JESUS",)
+    assert canonical_names("Nacho") == ("IGNACIO",)
+    assert canonical_names("Lalo") == ("EDUARDO",)
+    assert canonical_names("Memo") == ("GUILLERMO",)
+    assert canonical_names("Beto") == ("ALBERTO", "HUMBERTO", "NORBERTO", "ROBERTO")
+    assert canonical_names("Toni") == ("ANTONIA", "ANTONIO")
 
 
 def test_canonicalize_only_unambiguous_nicknames() -> None:
     assert canonicalize_first_name("Bob") == "ROBERT"
     assert canonicalize_first_name("bobby") == "ROBERT"
-    assert canonicalize_first_name("Liz") == "ELIZABETH"
+    assert canonicalize_first_name("Bill") == "WILLIAM"
+    assert canonicalize_first_name("Pepe") == "JOSE"
+    assert canonicalize_first_name("Pancho") == "FRANCISCO"
+    assert canonicalize_first_name("Toño") == "ANTONIO"
     # Ambiguous nicknames are preserved, not silently collapsed
     assert canonicalize_first_name("Al") == "AL"
     assert canonicalize_first_name("Pat") == "PAT"
+    assert canonicalize_first_name("Beto") == "BETO"
+    assert canonicalize_first_name("Toni") == "TONI"
+    assert canonicalize_first_name("Cris") == "CRIS"
     assert canonicalize_first_name("   ") == ""
+
+
+def test_language_scoped_tables() -> None:
+    en_only = get_hypocorism_table(("en",))
+    es_only = get_hypocorism_table(("es",))
+
+    assert en_only.canonicalize("Pepe") == "PEPE"
+    assert es_only.canonicalize("Pepe") == "JOSE"
+    assert es_only.canonicalize("Bob") == "BOB"
+    assert ENGLISH_HYPOCORISMS.canonicalize("Bob") == "ROBERT"
+    assert SPANISH_HYPOCORISMS.canonicalize("Lupe") == "GUADALUPE"
+
+    with pytest.raises(ValueError, match="Unsupported hypocorism language"):
+        get_hypocorism_table(("xx",))
 
 
 def test_load_hypocorism_table_parses_search_names_format(tmp_path: Path) -> None:
@@ -58,14 +102,15 @@ def test_load_hypocorism_table_parses_search_names_format(tmp_path: Path) -> Non
 def test_process_name_list_canonicalize_nicknames_dedup(tmp_path: Path) -> None:
     infile = tmp_path / "nicks.csv"
     infile.write_text(
-        "Name\nRobert Smith\nBob Smith\nAl Jones\nAlbert Jones\nAlfred Jones\n",
+        "Name\nRobert Smith\nBob Smith\nJosé García\nPepe García\n"
+        "Al Jones\nAlbert Jones\nAlfred Jones\n",
         encoding="utf-8",
     )
 
     without = process_name_list(infile, canonicalize_nicknames=False)
-    assert len(without) == 5
+    assert len(without) == 7
 
     with_canon = process_name_list(infile, canonicalize_nicknames=True)
-    # Bob Smith collapses into Robert Smith, while Al/Albert/Alfred stay distinct
-    assert len(with_canon) == 4
+    # Bob -> Robert and Pepe -> José collapse; Al/Albert/Alfred stay distinct
+    assert len(with_canon) == 5
     assert DEFAULT_HYPOCORISMS.canonicalize("Bob") == "ROBERT"

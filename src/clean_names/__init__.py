@@ -12,9 +12,12 @@ from clean_names.hygiene import (
 )
 from clean_names.hypocorisms import (
     DEFAULT_HYPOCORISMS,
+    ENGLISH_HYPOCORISMS,
+    SPANISH_HYPOCORISMS,
     HypocorismTable,
     canonical_names,
     canonicalize_first_name,
+    get_hypocorism_table,
     get_nicknames,
     load_hypocorism_table,
 )
@@ -36,8 +39,10 @@ __version__ = "0.3.0"
 
 __all__ = [
     "DEFAULT_HYPOCORISMS",
+    "ENGLISH_HYPOCORISMS",
     "NAME_PARSE_JSON_SCHEMA",
     "NAME_PARSE_SYSTEM_PROMPT",
+    "SPANISH_HYPOCORISMS",
     "CascadeBackend",
     "CascadeStats",
     "CleanedName",
@@ -54,6 +59,7 @@ __all__ = [
     "clean_name",
     "clean_names",
     "fold_to_ascii",
+    "get_hypocorism_table",
     "get_nicknames",
     "is_ambiguous",
     "is_placeholder",

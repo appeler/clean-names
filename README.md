@@ -71,9 +71,10 @@ cleaned = clean_name("García-López, María")
 assert cleaned[0].census_last == "GARCIALOPEZ"
 assert cleaned[0].surname_parts == ("GARCIA", "LOPEZ")
 
-# Shared hypocorism lookup (forward and reverse)
+# Shared hypocorism lookup (English + Spanish, forward and reverse)
 assert canonicalize_first_name("Bob") == "ROBERT"
-assert get_nicknames("Elizabeth") == ("BETSY", "LIZ")
+assert canonicalize_first_name("Pepe") == "JOSE"
+assert get_nicknames("Francisco") == ("CURRO", "FRAN", "KIKO", "PACO", "PANCHO")
 
 # Batch parsing and CSV workflow
 grouped = clean_names(["HALL, GUS", "BROWN, EDMUND G JR"])

@@ -1,19 +1,32 @@
-"""Shared English hypocorism (nickname <-> canonical first name) table.
+"""Shared hypocorism (nickname <-> canonical first name) tables.
 
 Used in two directions:
 - Forward (``canonicalize_first_name`` / ``canonical_names``): map nicknames
-  like ``"Bob"`` -> ``"ROBERT"`` for opt-in deduplication in ``clean-names``.
-  Ambiguous nicknames (e.g. ``"Al"`` -> ``ALBERT`` / ``ALFRED``, ``"Pat"`` ->
-  ``PATRICIA`` / ``PATRICK``) are never silently collapsed.
+  like ``"Bob"`` -> ``"ROBERT"`` or ``"Pepe"`` -> ``"JOSE"`` for opt-in
+  deduplication in ``clean-names``. Ambiguous nicknames (e.g. ``"Al"`` ->
+  ``ALBERT`` / ``ALFRED``, ``"Pat"`` -> ``PATRICIA`` / ``PATRICK``,
+  ``"Beto"`` -> ``ALBERTO`` / ``HUMBERTO`` / ``NORBERTO`` / ``ROBERTO``) are
+  never silently collapsed.
 - Reverse (``get_nicknames``): expand canonical names like ``"Elizabeth"`` ->
-  ``("BETSY", "LIZ")`` for corpus search augmentation in ``search-names``.
+  ``("BETH", "BETSY", "BETTY", "LIZ", "LIZZIE")`` or ``"Francisco"`` ->
+  ``("CURRO", "FRAN", "KIKO", "PACO", "PANCHO")`` for corpus search
+  augmentation in ``search-names``.
+
+Why curated instead of depending on ``carltonnorthern/nicknames`` or
+``opensanctions/rigour``:
+- ``carltonnorthern/nicknames`` (v1.0.1) contains noisy/archaic pairs that
+  corrupt deduplication (e.g. ``Robert -> bill, billy, dobbin, hobkin``,
+  ``Aaron -> erin``, ``David -> day``) and has near-zero Spanish coverage.
+- ``opensanctions/rigour`` pulls in ``pyicu`` (native C++ ICU build) and
+  merges cross-lingual cognates for sanctions-screening recall rather than
+  high-precision hypocorisms.
 """
 
 from __future__ import annotations
 
 import re
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,63 +36,208 @@ from clean_names.hygiene import fold_to_ascii, normalize_unicode
 # like "Mary-Jane - MJ" keep their internal hyphen intact.
 _RE_MAPPING_SEP = re.compile(r"\s+-\s*|\s*-\s+")
 
-# Canonical -> nicknames mapping, unified from appeler/search-names.
-_DEFAULT_ENTRIES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
-    (("ALFRED",), ("AL",)),
-    (("ALBERT",), ("AL",)),
-    (("ANDREW",), ("ANDY",)),
+_Entry = tuple[tuple[str, ...], tuple[str, ...]]
+
+_ENGLISH_ENTRIES: tuple[_Entry, ...] = (
+    (("ABIGAIL",), ("ABBY", "ABBIE")),
+    (("ABRAHAM",), ("ABE",)),
+    (("ALBERT",), ("AL", "BERT")),
+    (("ALEXANDER",), ("AL", "ALEX", "XANDER")),
+    (("ALEXANDRA",), ("ALEX", "LEXI", "LEXIE")),
+    (("ALFRED",), ("AL", "FRED")),
+    (("ALLISON", "ALISON"), ("ALLIE", "ALLY")),
+    (("AMANDA",), ("MANDY",)),
+    (("ANDREW",), ("ANDY", "DREW")),
     (("ANGELA",), ("ANGIE",)),
     (("ANTHONY",), ("TONY",)),
-    (("BENJAMIN",), ("BEN",)),
+    (("ARTHUR",), ("ART", "ARTIE")),
+    (("BARBARA",), ("BARB", "BARBIE")),
+    (("BEATRICE",), ("BEA", "TRIXIE")),
+    (("BENJAMIN",), ("BEN", "BENJI", "BENNY")),
     (("BERNARD",), ("BERNIE",)),
     (("BRADLEY",), ("BRAD",)),
+    (("CALVIN",), ("CAL",)),
+    (("CAMERON",), ("CAM",)),
     (("CARMICHAEL",), ("MIKE",)),
+    (("CAROLINE", "CAROLYN"), ("CAROL", "CARRIE")),
+    (("CATHERINE", "KATHERINE", "KATHRYN"), ("CATHY", "KATE", "KATIE", "KATHY")),
     (("CHARLES",), ("CHARLIE", "CHUCK")),
+    (("CHARLOTTE",), ("CHARLIE", "LOTTIE")),
     (("CHESTER",), ("CHET",)),
-    (("CHRISTOPHER",), ("CHRIS",)),
+    (("CHRISTINA", "CHRISTINE"), ("CHRIS", "CHRISTY", "TINA")),
+    (("CHRISTOPHER",), ("CHRIS", "TOPHER")),
     (("CLIFFORD",), ("CLIFF",)),
-    (("DAVID",), ("DAVE",)),
-    (("DONALD",), ("DON",)),
+    (("CLINTON",), ("CLINT",)),
+    (("CURTIS",), ("CURT",)),
+    (("CYNTHIA",), ("CINDY",)),
+    (("DANIEL",), ("DAN", "DANNY")),
+    (("DAVID",), ("DAVE", "DAVEY")),
+    (("DEBORAH", "DEBRA"), ("DEB", "DEBBIE", "DEBBY")),
+    (("DENNIS",), ("DENNY",)),
+    (("DONALD",), ("DON", "DONNIE", "DONNY")),
+    (("DOROTHY",), ("DOT", "DOTTIE")),
     (("DOUGLAS",), ("DOUG",)),
     (("DWIGHT",), ("IKE",)),
-    (("EDWARD",), ("ED",)),
-    (("ELIZABETH",), ("BETSY", "LIZ")),
+    (("EDWARD",), ("ED", "EDDIE", "EDDY", "NED", "TED", "TEDDY")),
+    (("ELEANOR",), ("ELLIE", "NELL", "NELLIE")),
+    (("ELIZABETH",), ("BETH", "BETSY", "BETTY", "ELIZA", "LIZ", "LIZZIE")),
+    (("EMILY",), ("EM", "EMMY")),
     (("ERNEST",), ("ERNIE",)),
     (("EUGENE",), ("GENE",)),
-    (("FREDERICK",), ("FRED",)),
+    (("EVELYN",), ("EVIE",)),
+    (("FRANCES",), ("FRAN", "FRANNIE")),
+    (("FRANCIS",), ("FRAN", "FRANK", "FRANKIE")),
+    (("FRANKLIN",), ("FRANK", "FRANKIE")),
+    (("FREDERICK",), ("FRED", "FREDDIE", "FREDDY")),
+    (("GABRIEL",), ("GABE",)),
+    (("GEOFFREY", "JEFFREY"), ("GEOFF", "JEFF")),
+    (("GERALD",), ("GERRY", "JERRY")),
     (("GILBERT",), ("GIL",)),
     (("GREGORY",), ("GREG",)),
     (("GWENDOLYN",), ("GWEN",)),
-    (("JAMES",), ("JAMIE", "JIM")),
-    (("JEFFREY",), ("JEFF",)),
+    (("HAROLD",), ("HAL", "HARRY")),
+    (("HENRY",), ("HANK", "HARRY")),
+    (("HERBERT",), ("HERB", "HERBIE")),
+    (("HOWARD",), ("HOWIE",)),
+    (("JACOB",), ("JAKE",)),
+    (("JACQUELINE",), ("JACKIE",)),
+    (("JAMES",), ("JAMIE", "JIM", "JIMMIE", "JIMMY")),
     (("JEFFERSON",), ("JEFF",)),
-    (("JONATHAN",), ("JON",)),
-    (("JOSEPH",), ("JOE",)),
+    (("JENNIFER",), ("JEN", "JENNA", "JENNI", "JENNY")),
+    (("JEREMY",), ("JERRY",)),
+    (("JESSICA",), ("JESS", "JESSIE")),
+    (("JOHN",), ("JACK", "JOHNNY")),
+    (("JONATHAN",), ("JON", "JONNY")),
+    (("JOSEPH",), ("JOE", "JOEY")),
+    (("JOSEPHINE",), ("JO", "JOSIE")),
     (("JOSHUA",), ("JOSH",)),
-    (("KATHLEEN",), ("KATHY",)),
+    (("JUDITH",), ("JUDY",)),
+    (("KATHLEEN",), ("KATE", "KATHY", "KATIE")),
     (("KENNETH",), ("KEN", "KENNY")),
-    (("LOUIS",), ("LOUIE",)),
-    (("MATTHEW", "MATHEW"), ("MATT",)),
+    (("KIMBERLY",), ("KIM", "KIMMY")),
+    (("LAWRENCE", "LAURENCE"), ("LARRY",)),
+    (("LEONARD",), ("LEN", "LENNY", "LEO")),
+    (("LILLIAN",), ("LILY", "LIL")),
+    (("LOUIS",), ("LOU", "LOUIE")),
+    (("MADELINE", "MADELEINE"), ("MADDIE", "MADDY")),
+    (("MARGARET",), ("MAGGIE", "MARGE", "MARGIE", "MEG", "PEG", "PEGGY")),
     (("MARTIN",), ("MARTY",)),
-    (("MICHAEL",), ("MIKE",)),
-    (("PATRICK",), ("PAT",)),
-    (("PATRICIA",), ("PAT",)),
+    (("MATTHEW", "MATHEW"), ("MATT", "MATTY")),
+    (("MELISSA",), ("MEL", "MISSY")),
+    (("MICHAEL",), ("MICK", "MICKEY", "MIKE", "MIKEY")),
+    (("MICHELLE",), ("SHELLY",)),
+    (("NATHAN", "NATHANIEL"), ("NATE",)),
+    (("NICHOLAS", "NICOLAS"), ("NICK", "NICKY")),
+    (("OLIVER",), ("OLLIE",)),
+    (("PAMELA",), ("PAM",)),
+    (("PATRICIA",), ("PAT", "PATTY", "TRISH", "TRISHA")),
+    (("PATRICK",), ("PADDY", "PAT")),
     (("PETER",), ("PETE",)),
-    (("PHILIP",), ("PHIL",)),
-    (("RICHARD",), ("DICK", "RICK")),
-    (("ROBERT",), ("BOB", "BOBBY", "ROB")),
-    (("RONALD",), ("RON",)),
+    (("PHILIP", "PHILLIP"), ("PHIL",)),
+    (("RAYMOND",), ("RAY",)),
+    (("REBECCA",), ("BECCA", "BECKY")),
+    (("RICHARD",), ("DICK", "RICH", "RICHIE", "RICK", "RICKY")),
+    (("ROBERT",), ("BOB", "BOBBY", "ROB", "ROBBIE", "ROBBY")),
+    (("RONALD",), ("RON", "RONNIE", "RONNY")),
     (("RUDOLPH",), ("RUDY",)),
+    (("RUSSELL",), ("RUSS",)),
+    (("SAMANTHA",), ("SAM", "SAMMY")),
+    (("SAMUEL",), ("SAM", "SAMMY")),
+    (("SANDRA",), ("SANDY",)),
+    (("SARAH",), ("SADIE", "SALLY")),
     (("STANLEY",), ("STAN",)),
-    (("STEVEN", "STEPHEN", "STEVAN"), ("STEVE",)),
-    (("TIMOTHY",), ("TIM",)),
+    (("STEPHANIE",), ("STEPH",)),
+    (("STEVEN", "STEPHEN", "STEVAN"), ("STEVE", "STEVIE")),
+    (("SUSAN", "SUZANNE"), ("SUE", "SUSIE", "SUZY")),
+    (("TERESA", "THERESA"), ("TERRY", "TESS", "TESSA")),
     (("THADDEUS",), ("THAD",)),
-    (("THOMAS",), ("TOM",)),
+    (("THEODORE",), ("TED", "TEDDY", "THEO")),
+    (("THOMAS",), ("TOM", "TOMMY")),
+    (("TIMOTHY",), ("TIM", "TIMMY")),
+    (("VALERIE",), ("VAL",)),
     (("VERNON",), ("VERN",)),
-    (("WALTER",), ("WALT",)),
+    (("VICTORIA",), ("TORI", "VICKI", "VICKY")),
+    (("VINCENT",), ("VINCE", "VINNIE", "VINNY")),
+    (("VIRGINIA",), ("GINNY",)),
+    (("WALTER",), ("WALT", "WALLY")),
     (("WESLEY",), ("WES",)),
-    (("WILLIAM",), ("BILL", "BILLY")),
+    (("WILLIAM",), ("BILL", "BILLY", "WILL", "WILLIE", "WILLY")),
+    (("ZACHARY",), ("ZACH", "ZACK")),
 )
+
+_SPANISH_ENTRIES: tuple[_Entry, ...] = (
+    (("AGUSTIN",), ("AGUS",)),
+    (("ALBERTO",), ("BETO",)),
+    (("ALEJANDRA",), ("ALE",)),
+    (("ALEJANDRO",), ("ALE", "ALEX", "JANDRO")),
+    (("ALFONSO",), ("PONCHO",)),
+    (("ALICIA",), ("LICHA",)),
+    (("ANTONIA",), ("TONI",)),
+    (("ANTONIO",), ("TONI", "TONO")),
+    (("ARTURO",), ("TURO",)),
+    (("BEATRIZ",), ("BEA",)),
+    (("CARLOS",), ("CARLITOS", "CHARLY")),
+    (("CARMEN",), ("CARMELA", "MENCHU")),
+    (("CAROLINA",), ("CARO",)),
+    (("CATALINA",), ("CATA",)),
+    (("CONCEPCION",), ("CONCHA", "CONCHITA")),
+    (("CONSUELO",), ("CHELO",)),
+    (("CRISTIAN", "CRISTOBAL"), ("CRIS",)),
+    (("CRISTINA",), ("CRIS",)),
+    (("DANIELA",), ("DANY",)),
+    (("DOLORES",), ("LOLA", "LOLITA")),
+    (("EDUARDO",), ("EDU", "LALO")),
+    (("ENRIQUE",), ("KIKE", "QUIQUE")),
+    (("ERNESTO",), ("NETO",)),
+    (("ESTEBAN",), ("TEBAN",)),
+    (("FEDERICO",), ("FEDE",)),
+    (("FERNANDO",), ("FER", "NANDO")),
+    (("FRANCISCO",), ("CURRO", "FRAN", "KIKO", "PACO", "PANCHO")),
+    (("GABRIEL",), ("GABY",)),
+    (("GABRIELA",), ("GABY",)),
+    (("GRACIELA",), ("CHELA",)),
+    (("GREGORIO",), ("GOYO",)),
+    (("GUADALUPE",), ("LUPE", "LUPITA")),
+    (("GUILLERMO",), ("MEMO",)),
+    (("HUMBERTO",), ("BETO",)),
+    (("IGNACIO",), ("NACHO",)),
+    (("ISABEL",), ("CHABELA", "ISA")),
+    (("JAVIER",), ("JAVI",)),
+    (("JESUS",), ("CHUCHO", "CHUY", "SUSO")),
+    (("JOAQUIN",), ("QUINO",)),
+    (("JOSE",), ("CHEO", "CHEPE", "PEPE")),
+    (("LETICIA",), ("LETY",)),
+    (("LUIS",), ("LUCHO",)),
+    (("MAGDALENA",), ("MAGDA", "MALENA")),
+    (("MANUEL",), ("MANNY", "MANOLO")),
+    (("MARGARITA",), ("MAGO",)),
+    (("MERCEDES",), ("MECHE", "MERCHE")),
+    (("MIGUEL",), ("MIGUE",)),
+    (("MONICA",), ("MONI",)),
+    (("NICOLAS",), ("NICO",)),
+    (("NORBERTO",), ("BETO",)),
+    (("PATRICIA",), ("PATY",)),
+    (("PILAR",), ("PILI",)),
+    (("RAFAEL",), ("RAFA",)),
+    (("RAMON",), ("MONCHO",)),
+    (("REFUGIO",), ("CUCO",)),
+    (("ROBERTO",), ("BETO",)),
+    (("RODOLFO",), ("FITO",)),
+    (("ROSARIO",), ("CHARO", "CHAYO")),
+    (("SALVADOR",), ("CHAVA",)),
+    (("SANTIAGO",), ("SANTI",)),
+    (("SEBASTIAN",), ("SEBAS",)),
+    (("SERGIO",), ("CHECO",)),
+    (("SOLEDAD",), ("CHOLE", "SOLE")),
+    (("TERESA",), ("TERE",)),
+    (("VERONICA",), ("VERO",)),
+    (("VICENTE",), ("CHENTE",)),
+)
+
+_LANGUAGE_ENTRIES: Mapping[str, tuple[_Entry, ...]] = {
+    "en": _ENGLISH_ENTRIES,
+    "es": _SPANISH_ENTRIES,
+}
 
 
 def _norm_token(value: str) -> str:
@@ -132,10 +290,30 @@ class HypocorismTable:
         candidates = self.nickname_to_canonicals.get(ascii_key, ())
         if len(candidates) == 1:
             return candidates[0]
+        if ascii_key in self.canonical_to_nicknames:
+            return ascii_key
         return normalized
 
 
-DEFAULT_HYPOCORISMS = HypocorismTable.from_pairs(_DEFAULT_ENTRIES)
+ENGLISH_HYPOCORISMS = HypocorismTable.from_pairs(_ENGLISH_ENTRIES)
+SPANISH_HYPOCORISMS = HypocorismTable.from_pairs(_SPANISH_ENTRIES)
+DEFAULT_HYPOCORISMS = HypocorismTable.from_pairs((*_ENGLISH_ENTRIES, *_SPANISH_ENTRIES))
+
+
+def get_hypocorism_table(
+    languages: Sequence[str] = ("en", "es"),
+) -> HypocorismTable:
+    """Build a HypocorismTable for the requested language codes (``'en'``, ``'es'``)."""
+    entries: list[_Entry] = []
+    for lang in languages:
+        key = lang.strip().lower()
+        if key not in _LANGUAGE_ENTRIES:
+            supported = ", ".join(sorted(_LANGUAGE_ENTRIES))
+            raise ValueError(
+                f"Unsupported hypocorism language {lang!r}. Supported: {supported}"
+            )
+        entries.extend(_LANGUAGE_ENTRIES[key])
+    return HypocorismTable.from_pairs(entries)
 
 
 def load_hypocorism_table(path: str | Path) -> HypocorismTable:
