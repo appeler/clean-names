@@ -15,13 +15,28 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 def test_clean_name_basic_comma_format() -> None:
     result = clean_name("HALL, GUS")
-    assert result == [CleanedName(first="GUS", middle="", last="HALL")]
+    assert result == [
+        CleanedName(
+            first="GUS",
+            middle="",
+            last="HALL",
+            census_last="HALL",
+            surname_parts=("HALL",),
+        )
+    ]
 
 
 def test_clean_name_middle_initial_and_suffix() -> None:
     result = clean_name("BROWN, EDMUND G JR")
     assert result == [
-        CleanedName(first="EDMUND", middle="G.", last="BROWN", suffix="JR.")
+        CleanedName(
+            first="EDMUND",
+            middle="G.",
+            last="BROWN",
+            suffix="JR.",
+            census_last="BROWN",
+            surname_parts=("BROWN",),
+        )
     ]
 
 
