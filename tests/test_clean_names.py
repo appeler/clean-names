@@ -10,7 +10,7 @@ import pytest
 from clean_names import CleanedName, clean_name, iter_clean_csv, process_name_list
 from clean_names.cli import main
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 
 def test_clean_name_basic_comma_format() -> None:
@@ -108,9 +108,9 @@ def test_clean_name_search_names_parity_cases(
     ) == expected
 
 
-def test_process_name_list_matches_sample_output(tmp_path: Path) -> None:
-    sample_in = REPO_ROOT / "sample_input.csv"
-    sample_expected = REPO_ROOT / "sample_output.csv"
+def test_process_name_list_matches_dime_fixture(tmp_path: Path) -> None:
+    sample_in = FIXTURES_DIR / "dime_candidates_input.csv"
+    sample_expected = FIXTURES_DIR / "dime_candidates_expected.csv"
     out_file = tmp_path / "out.csv"
 
     rows = process_name_list(sample_in, outfile=out_file, col="Name")
@@ -161,7 +161,9 @@ def test_process_name_list_missing_column_raises(tmp_path: Path) -> None:
 
 def test_cli_end_to_end(tmp_path: Path) -> None:
     out_file = tmp_path / "cli_out.csv"
-    exit_code = main([str(REPO_ROOT / "sample_input.csv"), "-o", str(out_file)])
+    exit_code = main(
+        [str(FIXTURES_DIR / "dime_candidates_input.csv"), "-o", str(out_file)]
+    )
     assert exit_code == 0
     assert out_file.exists()
     with out_file.open(encoding="utf-8", newline="") as f:

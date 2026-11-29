@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from clean_names import __version__
 from clean_names.core import process_name_list
 
-DEFAULT_OUTPUT = "sample_output.csv"
+DEFAULT_OUTPUT = "cleaned_names.csv"
 
 
 def build_parser() -> argparse.ArgumentParser:
