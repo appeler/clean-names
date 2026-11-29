@@ -52,14 +52,14 @@ uv add "museclient @ git+https://github.com/gojiplus/museclient"
 ### Command line
 
 ```bash
-clean-names sample_input.csv -o sample_output.csv
+clean-names names.csv -o cleaned_names.csv
 ```
 
 Options:
 
 ```text
   -h, --help            show this help message and exit
-  -o, --out OUTFILE     Output CSV file path (default: sample_output.csv)
+  -o, --out OUTFILE     Output CSV file path (default: cleaned_names.csv)
   -c, --column COLUMN   Column name in the CSV containing names (default: Name)
   -a, --all             Export all names without deduplicating
   -p, --parser {nameparser,parsernaam}
@@ -91,7 +91,7 @@ assert get_nicknames("Francisco") == ("CURRO", "FRAN", "KIKO", "PACO", "PANCHO")
 
 # Batch parsing and CSV workflow
 grouped = clean_names(["HALL, GUS", "BROWN, EDMUND G JR"])
-rows = process_name_list("sample_input.csv", outfile="out.csv", col="Name")
+rows = process_name_list("names.csv", outfile="cleaned_names.csv", col="Name")
 ```
 
 For hard/ambiguous rows (such as uncomma'd multi-word surnames), escalate only ambiguous inputs via `CascadeBackend`:
