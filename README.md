@@ -73,10 +73,10 @@ Options:
 ```python
 from clean_names import (
     canonicalize_first_name,
+    clean_csv,
     clean_name,
     clean_names,
     get_nicknames,
-    process_name_list,
 )
 
 # Deterministic parsing + Census/hybrid surname fields
@@ -89,9 +89,9 @@ assert canonicalize_first_name("Bob") == "ROBERT"
 assert canonicalize_first_name("Pepe") == "JOSE"
 assert get_nicknames("Francisco") == ("CURRO", "FRAN", "KIKO", "PACO", "PANCHO")
 
-# Batch parsing and CSV workflow
+# Batch parsing and streaming CSV workflow
 grouped = clean_names(["HALL, GUS", "BROWN, EDMUND G JR"])
-rows = process_name_list("names.csv", outfile="cleaned_names.csv", col="Name")
+written = clean_csv("names.csv", "cleaned_names.csv", col="Name")
 ```
 
 For hard/ambiguous rows (such as uncomma'd multi-word surnames), escalate only ambiguous inputs via `CascadeBackend`:

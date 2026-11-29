@@ -7,15 +7,12 @@ from pathlib import Path
 import pytest
 
 from clean_names import (
-    DEFAULT_HYPOCORISMS,
-    ENGLISH_HYPOCORISMS,
-    SPANISH_HYPOCORISMS,
     canonical_names,
     canonicalize_first_name,
     get_hypocorism_table,
     get_nicknames,
+    iter_clean_csv,
     load_hypocorism_table,
-    process_name_list,
 )
 
 
@@ -75,8 +72,8 @@ def test_language_scoped_tables() -> None:
     assert en_only.canonicalize("Pepe") == "PEPE"
     assert es_only.canonicalize("Pepe") == "JOSE"
     assert es_only.canonicalize("Bob") == "BOB"
-    assert ENGLISH_HYPOCORISMS.canonicalize("Bob") == "ROBERT"
-    assert SPANISH_HYPOCORISMS.canonicalize("Lupe") == "GUADALUPE"
+    assert en_only.canonicalize("Bob") == "ROBERT"
+    assert es_only.canonicalize("Lupe") == "GUADALUPE"
 
     with pytest.raises(ValueError, match="Unsupported hypocorism language"):
         get_hypocorism_table(("xx",))
@@ -99,7 +96,7 @@ def test_load_hypocorism_table_parses_search_names_format(tmp_path: Path) -> Non
     assert table.canonicalize("Al") == "AL"
 
 
-def test_process_name_list_canonicalize_nicknames_dedup(tmp_path: Path) -> None:
+def test_iter_clean_csv_canonicalize_nicknames_dedup(tmp_path: Path) -> None:
     infile = tmp_path / "nicks.csv"
     infile.write_text(
         "Name\nRobert Smith\nBob Smith\nJosé García\nPepe García\n"
@@ -107,10 +104,10 @@ def test_process_name_list_canonicalize_nicknames_dedup(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    without = process_name_list(infile, canonicalize_nicknames=False)
+    without = list(iter_clean_csv(infile, canonicalize_nicknames=False))
     assert len(without) == 7
 
-    with_canon = process_name_list(infile, canonicalize_nicknames=True)
+    with_canon = list(iter_clean_csv(infile, canonicalize_nicknames=True))
     # Bob -> Robert and Pepe -> José collapse; Al/Albert/Alfred stay distinct
     assert len(with_canon) == 5
-    assert DEFAULT_HYPOCORISMS.canonicalize("Bob") == "ROBERT"
+    assert get_hypocorism_table().canonicalize("Bob") == "ROBERT"

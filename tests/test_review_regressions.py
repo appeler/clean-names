@@ -12,10 +12,11 @@ import pytest
 from clean_names import (
     LLMParserBackend,
     ParsernaamBackend,
+    clean_csv,
     clean_name,
     clean_names,
+    iter_clean_csv,
     load_hypocorism_table,
-    process_name_list,
     split_hybrid_surname,
 )
 
@@ -34,7 +35,7 @@ def test_parsernaam_reads_prob_key() -> None:
 def test_canonicalize_nicknames_preserves_non_latin_names(tmp_path: Path) -> None:
     infile = tmp_path / "cjk.csv"
     infile.write_text('Name\n"李, 华"\n"李, 明"\n', encoding="utf-8")
-    rows = process_name_list(infile, canonicalize_nicknames=True)
+    rows = list(iter_clean_csv(infile, canonicalize_nicknames=True))
     assert len(rows) == 2
 
 
@@ -63,7 +64,7 @@ def test_csv_with_overlapping_output_column_no_duplicate_headers(
     outfile = tmp_path / "out.csv"
     infile.write_text("Name,FirstName\nJane Smith,ORIGINAL\n", encoding="utf-8")
 
-    process_name_list(infile, outfile=outfile)
+    clean_csv(infile, outfile)
     with outfile.open(encoding="utf-8", newline="") as f:
         header = next(csv.reader(f))
     assert header.count("FirstName") == 1
@@ -78,13 +79,13 @@ def test_zero_byte_csv_raises_and_does_not_leave_stale_output_untouched_silently
     outfile.write_text("old output\n", encoding="utf-8")
 
     with pytest.raises(KeyError, match="Name"):
-        process_name_list(infile, outfile=outfile)
+        clean_csv(infile, outfile)
 
 
 def test_utf8_bom_csv_reads_default_name_column(tmp_path: Path) -> None:
     infile = tmp_path / "bom.csv"
     infile.write_text("\ufeffName\nJane Smith\n", encoding="utf-8")
-    rows = process_name_list(infile)
+    rows = list(iter_clean_csv(infile))
     assert len(rows) == 1
     assert rows[0]["FirstName"] == "JANE"
     assert rows[0]["LastName"] == "Smith"

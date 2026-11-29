@@ -3,10 +3,10 @@
 from importlib.metadata import version
 
 from clean_names.core import (
+    clean_csv,
     clean_name,
     clean_names,
     iter_clean_csv,
-    process_name_list,
 )
 from clean_names.hygiene import (
     HygieneResult,
@@ -19,9 +19,6 @@ from clean_names.hygiene import (
     split_hybrid_surname,
 )
 from clean_names.hypocorisms import (
-    DEFAULT_HYPOCORISMS,
-    ENGLISH_HYPOCORISMS,
-    SPANISH_HYPOCORISMS,
     HypocorismTable,
     canonical_names,
     canonicalize_first_name,
@@ -47,11 +44,8 @@ from clean_names.parsers import (
 __version__ = version("clean-names")
 
 __all__ = [
-    "DEFAULT_HYPOCORISMS",
-    "ENGLISH_HYPOCORISMS",
     "NAME_PARSE_JSON_SCHEMA",
     "NAME_PARSE_SYSTEM_PROMPT",
-    "SPANISH_HYPOCORISMS",
     "CascadeBackend",
     "CascadeStats",
     "CleanedName",
@@ -65,6 +59,7 @@ __all__ = [
     "canonical_names",
     "canonicalize_first_name",
     "census_normalize",
+    "clean_csv",
     "clean_name",
     "clean_names",
     "fold_to_ascii",
@@ -78,7 +73,6 @@ __all__ = [
     "load_hypocorisms_csv",
     "normalize_raw_name",
     "normalize_unicode",
-    "process_name_list",
     "resolve_parser",
     "split_hybrid_surname",
 ]

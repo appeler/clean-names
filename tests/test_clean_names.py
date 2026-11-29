@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from clean_names import CleanedName, clean_name, iter_clean_csv, process_name_list
+from clean_names import CleanedName, clean_csv, clean_name, iter_clean_csv
 from clean_names.cli import main
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
@@ -108,13 +108,13 @@ def test_clean_name_search_names_parity_cases(
     ) == expected
 
 
-def test_process_name_list_matches_dime_fixture(tmp_path: Path) -> None:
+def test_clean_csv_matches_dime_fixture(tmp_path: Path) -> None:
     sample_in = FIXTURES_DIR / "dime_candidates_input.csv"
     sample_expected = FIXTURES_DIR / "dime_candidates_expected.csv"
     out_file = tmp_path / "out.csv"
 
-    rows = process_name_list(sample_in, outfile=out_file, col="Name")
-    assert len(rows) == 9
+    written = clean_csv(sample_in, out_file, col="Name")
+    assert written == 9
 
     with sample_expected.open(encoding="utf-8", newline="") as f:
         expected_rows = list(csv.DictReader(f))
@@ -138,25 +138,25 @@ def test_process_name_list_matches_dime_fixture(tmp_path: Path) -> None:
             )
 
 
-def test_process_name_list_deduplicates_by_default(tmp_path: Path) -> None:
+def test_iter_clean_csv_deduplicates_by_default(tmp_path: Path) -> None:
     infile = tmp_path / "dups.csv"
     infile.write_text(
         'Name\n"HALL, GUS"\nGus Hall\n"UDALL, MORRIS K."\n', encoding="utf-8"
     )
 
-    deduped = process_name_list(infile)
+    deduped = list(iter_clean_csv(infile))
     assert len(deduped) == 2
 
-    all_rows = process_name_list(infile, include_all=True)
+    all_rows = list(iter_clean_csv(infile, include_all=True))
     assert len(all_rows) == 3
 
 
-def test_process_name_list_missing_column_raises(tmp_path: Path) -> None:
+def test_clean_csv_missing_column_raises(tmp_path: Path) -> None:
     infile = tmp_path / "bad.csv"
     infile.write_text("Other\nHALL, GUS\n", encoding="utf-8")
 
     with pytest.raises(KeyError, match="Name"):
-        process_name_list(infile)
+        clean_csv(infile, tmp_path / "out.csv")
 
 
 def test_cli_end_to_end(tmp_path: Path) -> None:

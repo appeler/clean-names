@@ -5,8 +5,8 @@
 ```{eval-rst}
 .. autofunction:: clean_names.clean_name
 .. autofunction:: clean_names.clean_names
+.. autofunction:: clean_names.clean_csv
 .. autofunction:: clean_names.iter_clean_csv
-.. autofunction:: clean_names.process_name_list
 .. autoclass:: clean_names.CleanedName
    :members:
 ```
