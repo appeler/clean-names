@@ -1,0 +1,73 @@
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "clean-names"
+version = "0.3.0"
+description = "Clean, parse, and deduplicate lists of dirty human names"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Gaurav Sood", email = "contact@gsood.com"},
+    {name = "Suriyan Laohaprapanon"},
+]
+keywords = ["names", "name-cleaning", "name-parsing", "deduplication", "csv"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Text Processing",
+    "Topic :: Utilities",
+]
+requires-python = ">=3.11"
+dependencies = [
+    "nameparser>=3.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/appeler/clean-names"
+Repository = "https://github.com/appeler/clean-names"
+Issues = "https://github.com/appeler/clean-names/issues"
+
+[project.scripts]
+clean-names = "clean_names.cli:main"
+
+[tool.uv.build-backend]
+module-name = "clean_names"
+module-root = "src"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.14",
+    "pyright>=1.1.390",
+]
+
+[tool.pyright]
+include = ["src"]
+typeCheckingMode = "standard"
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "N", "SIM", "RUF", "PTH", "RET", "PIE", "ARG"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ARG"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.coverage.run]
+source = ["src/clean_names"]
