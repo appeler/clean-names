@@ -332,6 +332,9 @@ def load_hypocorisms_csv(
         include_archaic: If ``True``, include rows marked ``is_archaic=true``
             (useful for historical corpora); defaults to ``False``.
         languages: Optional language filter (e.g. ``("en", "es")``).
+
+    Returns:
+        Populated ``HypocorismTable`` matching the selected filters.
     """
     allowed_langs = (
         {lang.strip().lower() for lang in languages} if languages is not None else None

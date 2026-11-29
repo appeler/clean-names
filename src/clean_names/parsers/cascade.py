@@ -38,6 +38,7 @@ def is_ambiguous(
     """Return True when a deterministic parse should escalate to ML or an LLM.
 
     Flags high-value failure modes while leaving standard rows at $0:
+
     1. Missing surname on a non-``last_only`` person input.
     2. Uncomma'd 3+ token names where the middle slot is a full word (not a
        single-letter initial) — catches Hispanic double surnames such as

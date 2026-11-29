@@ -2,6 +2,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/clean-names)](https://pypi.org/project/clean-names/)
 [![CI](https://github.com/appeler/clean-names/actions/workflows/ci.yml/badge.svg)](https://github.com/appeler/clean-names/actions/workflows/ci.yml)
+[![Docs](https://github.com/appeler/clean-names/actions/workflows/docs.yml/badge.svg)](https://appeler.github.io/clean-names/)
 [![Python](https://img.shields.io/pypi/pyversions/clean-names)](https://pypi.org/project/clean-names/)
 [![Downloads](https://static.pepy.tech/badge/clean-names)](https://pepy.tech/projects/clean-names)
 
@@ -113,4 +114,4 @@ Originally built to clean candidate names in CF-Scores from the [Database on Ide
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](https://github.com/appeler/clean-names/blob/master/LICENSE).
