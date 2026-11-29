@@ -10,6 +10,14 @@ from clean_names.hygiene import (
     normalize_unicode,
     split_hybrid_surname,
 )
+from clean_names.hypocorisms import (
+    DEFAULT_HYPOCORISMS,
+    HypocorismTable,
+    canonical_names,
+    canonicalize_first_name,
+    get_nicknames,
+    load_hypocorism_table,
+)
 from clean_names.models import CleanedName
 from clean_names.parsers import (
     NAME_PARSE_JSON_SCHEMA,
@@ -27,23 +35,29 @@ from clean_names.parsers import (
 __version__ = "0.3.0"
 
 __all__ = [
+    "DEFAULT_HYPOCORISMS",
     "NAME_PARSE_JSON_SCHEMA",
     "NAME_PARSE_SYSTEM_PROMPT",
     "CascadeBackend",
     "CascadeStats",
     "CleanedName",
     "HygieneResult",
+    "HypocorismTable",
     "LLMParserBackend",
     "NameparserBackend",
     "ParserBackend",
     "ParsernaamBackend",
     "__version__",
+    "canonical_names",
+    "canonicalize_first_name",
     "census_normalize",
     "clean_name",
     "clean_names",
     "fold_to_ascii",
+    "get_nicknames",
     "is_ambiguous",
     "is_placeholder",
+    "load_hypocorism_table",
     "normalize_raw_name",
     "normalize_unicode",
     "process_name_list",
