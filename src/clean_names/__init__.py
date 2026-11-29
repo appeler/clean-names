@@ -1,6 +1,11 @@
 """Clean, parse, and deduplicate lists of dirty human names."""
 
-from clean_names.core import clean_name, clean_names, process_name_list
+from clean_names.core import (
+    clean_name,
+    clean_names,
+    iter_clean_csv,
+    process_name_list,
+)
 from clean_names.hygiene import (
     HygieneResult,
     census_normalize,
@@ -64,6 +69,7 @@ __all__ = [
     "get_nicknames",
     "is_ambiguous",
     "is_placeholder",
+    "iter_clean_csv",
     "load_hypocorism_table",
     "load_hypocorisms_csv",
     "normalize_raw_name",

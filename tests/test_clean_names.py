@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from clean_names import CleanedName, clean_name, process_name_list
+from clean_names import CleanedName, clean_name, iter_clean_csv, process_name_list
 from clean_names.cli import main
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -169,3 +169,19 @@ def test_cli_end_to_end(tmp_path: Path) -> None:
     assert len(rows) == 9
     assert rows[0]["FirstName"] == "GUS"
     assert rows[0]["LastName"] == "HALL"
+
+
+def test_iter_clean_csv_streams_chunks_and_deduplicates_across_boundaries(
+    tmp_path: Path,
+) -> None:
+    infile = tmp_path / "chunked.csv"
+    infile.write_text(
+        'Name\n"HALL, GUS"\n"UDALL, MORRIS K."\nGus Hall\n"COMMONER, BARRY"\n',
+        encoding="utf-8",
+    )
+    rows = list(iter_clean_csv(infile, chunk_size=2))
+    assert [r["uniqid"] for r in rows] == [1, 2, 3]
+    assert [r["LastName"] for r in rows] == ["HALL", "UDALL", "COMMONER"]
+
+    with pytest.raises(ValueError, match="chunk_size"):
+        list(iter_clean_csv(infile, chunk_size=0))
