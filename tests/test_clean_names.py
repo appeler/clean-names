@@ -85,6 +85,29 @@ def test_clean_name_suffix_before_given_in_comma_format() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("John Smith Jr III", ("JOHN", "", "Smith", "III", "", "JR.")),
+        ("JOHN SMITH MR", ("JOHN", "", "SMITH", "", "MR", "")),
+        ("JR., WILLIAM PASCRELL", ("WILLIAM", "", "PASCRELL", "", "", "JR.")),
+        ("Nguyen Thi Vi", ("NGUYEN", "THI", "Vi", "", "", "")),
+    ],
+)
+def test_clean_name_search_names_parity_cases(
+    raw: str, expected: tuple[str, str, str, str, str, str]
+) -> None:
+    res = clean_name(raw)[0]
+    assert (
+        res.first.upper(),
+        res.middle.upper(),
+        res.last,
+        res.roman_numeral.upper(),
+        res.title.upper(),
+        res.suffix.upper(),
+    ) == expected
+
+
 def test_process_name_list_matches_sample_output(tmp_path: Path) -> None:
     sample_in = REPO_ROOT / "sample_input.csv"
     sample_expected = REPO_ROOT / "sample_output.csv"

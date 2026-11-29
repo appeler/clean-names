@@ -11,6 +11,8 @@ from clean_names.models import CleanedName
 from clean_names.parsers.base import ROMAN_NUMERALS, build_cleaned_name
 
 _ADHOC_FIRST_TITLES = frozenset({"POPE", "BARON", "MAHDI"})
+_COURTESY_TITLES = frozenset({"MR", "MS", "MRS"})
+_GENERATION_WORDS = frozenset({"JR", "SR"}) | ROMAN_NUMERALS
 
 # Unambiguous honorifics that legitimately precede a comma-inverted surname
 # (e.g. "Dr. Smith, John"). Other title-like words before a comma (e.g.
@@ -86,26 +88,45 @@ class NameparserBackend:
                 last = f"{title} {last}".strip()
                 title = ""
 
+        middle_tokens = middle.split()
+        suffix_text = parsed.suffix
+
+        # "JOHN SMITH MR" or "JR., WILLIAM PASCRELL" can leave a courtesy title
+        # or generation word in `last` while the real surname sits at the end
+        # of `middle`. Guard against actual surnames like "Vi" by requiring a
+        # trailing period or multi-character uppercase for generation words.
+        bare_last = last.rstrip(".").upper()
+        if middle_tokens and bare_last in _COURTESY_TITLES:
+            title, last = last, middle_tokens.pop()
+        elif (
+            middle_tokens
+            and bare_last in _GENERATION_WORDS
+            and (last.endswith(".") or (len(last) > 1 and last.isupper()))
+        ):
+            suffix_text = ", ".join(p for p in (last, suffix_text) if p)
+            last = middle_tokens.pop()
+
         suffix_parts: list[str] = []
-        for token in parsed.suffix.split(","):
-            stripped = token.strip()
-            if not stripped:
-                continue
-            if stripped.upper() in ROMAN_NUMERALS:
-                roman = stripped.upper()
-            else:
-                suffix_parts.append(stripped)
+        for token in suffix_text.split(","):
+            kept_words: list[str] = []
+            for word in token.split():
+                if word.upper() in ROMAN_NUMERALS:
+                    roman = word.upper()
+                else:
+                    kept_words.append(word)
+            if kept_words:
+                suffix_parts.append(" ".join(kept_words))
         suffix = ", ".join(suffix_parts)
 
-        if middle:
-            middle_tokens = middle.split()
+        if middle_tokens:
             trailing = middle_tokens[-1].strip().rstrip(".")
             if len(middle_tokens) > 1 and trailing.upper() in ROMAN_NUMERALS:
                 roman = trailing.upper()
-                middle = " ".join(middle_tokens[:-1])
+                middle_tokens.pop()
             elif trailing.lower() in {"mr", "ms"}:
                 title = trailing
-                middle = " ".join(middle_tokens[:-1])
+                middle_tokens.pop()
+        middle = " ".join(middle_tokens)
 
         if title.upper() in _ADHOC_FIRST_TITLES:
             first = f"{title} {first}".strip()
