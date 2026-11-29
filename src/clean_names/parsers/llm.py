@@ -56,22 +56,34 @@ NAME_PARSE_JSON_SCHEMA: dict[str, Any] = {
 BatchCompleteFn = Callable[[Sequence[str]], Sequence[Mapping[str, Any] | str | None]]
 
 
+_REQUIRED_FIELDS = tuple(NAME_PARSE_JSON_SCHEMA["required"])
+
+
 def _parse_llm_payload(raw: Mapping[str, Any] | str | None) -> Mapping[str, Any] | None:
     if raw is None:
         return None
     if isinstance(raw, Mapping):
-        return raw
-    text = raw.strip()
-    if text.startswith("```"):
-        lines = [
-            line for line in text.splitlines() if not line.strip().startswith("```")
-        ]
-        text = "\n".join(lines).strip()
-    try:
-        parsed = json.loads(text)
-    except json.JSONDecodeError:
+        parsed: Any = raw
+    else:
+        text = raw.strip()
+        if text.startswith("```"):
+            lines = [
+                line for line in text.splitlines() if not line.strip().startswith("```")
+            ]
+            text = "\n".join(lines).strip()
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError:
+            return None
+    if not isinstance(parsed, Mapping):
         return None
-    return parsed if isinstance(parsed, Mapping) else None
+    if not all(
+        field in parsed and isinstance(parsed[field], str) for field in _REQUIRED_FIELDS
+    ):
+        return None
+    if not (parsed["first"].strip() or parsed["last"].strip()):
+        return None
+    return parsed
 
 
 class LLMParserBackend:

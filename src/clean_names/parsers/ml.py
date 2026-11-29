@@ -64,7 +64,7 @@ class ParsernaamBackend:
             return self.fallback.parse_one(hygiene)
 
         label = str(pred.get("type") or pred.get("label") or "unknown").lower()
-        raw_score = pred.get("score")
+        raw_score = pred.get("prob") if "prob" in pred else pred.get("score")
         score = (
             float(raw_score)
             if isinstance(raw_score, int | float) and isfinite(float(raw_score))

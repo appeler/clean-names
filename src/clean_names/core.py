@@ -90,14 +90,13 @@ def process_name_list(
 ) -> list[dict[str, str | int]]:
     """Read a CSV file, parse and clean names, and optionally write results to CSV."""
     in_path = Path(infile)
-    with in_path.open(encoding="utf-8", newline="") as f:
+    with in_path.open(encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
-        if reader.fieldnames is None:
-            return []
-        if col not in reader.fieldnames:
+        if reader.fieldnames is None or col not in reader.fieldnames:
             raise KeyError(f"Column {col!r} not found in {in_path}")
         input_rows = list(reader)
-        fieldnames = [*reader.fieldnames, *OUTPUT_COLUMNS]
+        source_columns = [c for c in reader.fieldnames if c not in OUTPUT_COLUMNS]
+        fieldnames = [*source_columns, *OUTPUT_COLUMNS]
 
     parsed_groups = clean_names(
         (row.get(col) or "" for row in input_rows),
@@ -118,7 +117,7 @@ def process_name_list(
                 seen.add(key)
                 rowid += 1
                 out_row: dict[str, str | int] = {
-                    **row,
+                    **{c: row[c] for c in source_columns},
                     "uniqid": rowid,
                     **cleaned.to_output_dict(),
                 }
