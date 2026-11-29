@@ -9,13 +9,16 @@ from pathlib import Path
 
 import nameparser
 
+from clean_names.hygiene import (
+    census_normalize,
+    normalize_raw_name,
+    split_hybrid_surname,
+)
+
 ROMAN_NUMERALS = frozenset(
     {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"}
 )
 _RE_STD_SUFFIX = re.compile(r"\b(JR|SR|PHD)\b(?!\.)", flags=re.IGNORECASE)
-_RE_PARENS = re.compile(r"\s*\([^)]*\)\s*")
-_RE_QUOTES = re.compile(r"""\s*(['"]).*?\1\s*""")
-_RE_JOINT_SPLIT = re.compile(r"[&/]")
 _ADHOC_FIRST_TITLES = frozenset({"POPE", "BARON", "MAHDI"})
 
 OUTPUT_COLUMNS = [
@@ -39,6 +42,10 @@ class CleanedName:
     roman_numeral: str = ""
     title: str = ""
     suffix: str = ""
+    nickname: str = ""
+    annotations: tuple[str, ...] = ()
+    census_last: str = ""
+    surname_parts: tuple[str, ...] = ()
 
     @property
     def dedup_key(self) -> tuple[str, str, str]:
@@ -72,16 +79,14 @@ def _standardize_middle(middle: str) -> str:
     return " ".join(tokens)
 
 
-def clean_name(raw_name: str) -> list[CleanedName]:
+def clean_name(raw_name: str, *, split_joint: bool = True) -> list[CleanedName]:
     """Parse and normalize a raw name string into one or more CleanedName records."""
     results: list[CleanedName] = []
-    for part in _RE_JOINT_SPLIT.split(raw_name):
-        cleaned = _RE_PARENS.sub(" ", part)
-        cleaned = _RE_QUOTES.sub(" ", cleaned).strip()
-        if not cleaned:
+    for hygiene in normalize_raw_name(raw_name, split_joint=split_joint):
+        if hygiene.is_placeholder or not hygiene.cleaned:
             continue
 
-        parsed = nameparser.parse(cleaned)
+        parsed = nameparser.parse(hygiene.cleaned)
         first = parsed.given
         middle = parsed.middle
         last = parsed.family
@@ -117,6 +122,9 @@ def clean_name(raw_name: str) -> list[CleanedName]:
             suffix = _RE_STD_SUFFIX.sub(r"\1.", suffix).strip()
 
         middle = _standardize_middle(middle)
+        nickname = (
+            ", ".join(hygiene.nicknames) if hygiene.nicknames else parsed.nickname
+        )
 
         results.append(
             CleanedName(
@@ -126,6 +134,10 @@ def clean_name(raw_name: str) -> list[CleanedName]:
                 roman_numeral=roman,
                 title=title,
                 suffix=suffix,
+                nickname=nickname,
+                annotations=hygiene.annotations,
+                census_last=census_normalize(last),
+                surname_parts=split_hybrid_surname(last),
             )
         )
     return results
@@ -136,6 +148,8 @@ def process_name_list(
     outfile: str | Path | None = None,
     col: str = "Name",
     include_all: bool = False,
+    *,
+    split_joint: bool = True,
 ) -> list[dict[str, str | int]]:
     """Read a CSV file, parse and clean names, and optionally write results to CSV."""
     in_path = Path(infile)
@@ -153,7 +167,7 @@ def process_name_list(
         rowid = 0
         for row in reader:
             raw_value = row.get(col) or ""
-            for cleaned in clean_name(raw_value):
+            for cleaned in clean_name(raw_value, split_joint=split_joint):
                 key = cleaned.dedup_key
                 if include_all or key not in seen:
                     seen.add(key)
