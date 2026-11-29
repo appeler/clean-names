@@ -45,8 +45,10 @@ _RE_DIM_CLAUSE = re.compile(
     re.IGNORECASE,
 )
 _RE_CLAUSE_STOP = re.compile(
-    r",\s*(?:equivalent|from|also|used|corresponding|borrowed|often|sometimes|"
-    r"usually|especially|chiefly|originally|now|popularized|diminutive)\b",
+    r"(?:,\s*(?:equivalent|from|also|used|corresponding|borrowed|often|sometimes|"
+    r"usually|especially|chiefly|originally|now|popularized|diminutive)"
+    r"|\s+of\s+(?:medieval|modern|recent|ancient|russian|ukrainian|english|spanish)\b"
+    r"|\busage\b)",
     re.IGNORECASE,
 )
 _RE_SPLIT_TARGETS = re.compile(r"\s*(?:,|/|\band\b|\bor\b)\s*", re.IGNORECASE)
@@ -288,6 +290,8 @@ def score_and_tier_edges(
     *,
     snapshot: str,
     min_canonical_freq: int = 50,
+    min_variant_freq: int = 3,
+    min_dedup_variant_len: int = 3,
     max_standalone_ratio: float = 0.15,
     minor_canonical_share: float = 0.05,
 ) -> list[ScoredEdge]:
@@ -352,10 +356,17 @@ def score_and_tier_edges(
             denom = var_freq + can_freq
             standalone_ratio = (var_freq / denom) if denom > 0 else 0.0
 
+            is_clean_dedup_variant = (
+                len(var_key) >= min_dedup_variant_len
+                and edge.variant.replace(" ", "").isalpha()
+                and (not frequencies or var_freq >= min_variant_freq)
+            )
+
             if is_tagged_archaic or is_low_freq:
                 tier = "archaic"
             elif (
                 " " not in can_key
+                and is_clean_dedup_variant
                 and canonical_count == 1
                 and can_key in significant_canonicals
                 and standalone_ratio <= max_standalone_ratio

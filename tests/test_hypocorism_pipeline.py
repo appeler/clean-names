@@ -123,7 +123,7 @@ def test_kaikki_pipeline_extraction_tiering_and_csv_loader(tmp_path: Path) -> No
         "PEPE,5\n"
         "FRANCISCO,8000\n"
         "PACO,10\n"
-        "PAQUITO,1\n"
+        "PAQUITO,5\n"
         "ROBERTO,5000\n"
         "ALBERTO,4000\n"
         "BETO,5\n"
