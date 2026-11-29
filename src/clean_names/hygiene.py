@@ -6,8 +6,10 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-# Invisible / zero-width characters that frequently leak into scraped or OCR'd names.
-_RE_CONTROL_OR_ZW = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\ufeff]")
+# Zero-width characters are deleted (not turned into spaces) so embedded
+# markers like "Jo\u200bhn" stay one token; control chars become spaces.
+_RE_ZERO_WIDTH = re.compile(r"[\u200b-\u200f\u202a-\u202e\ufeff]")
+_RE_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 # Curly quotes and typographic dashes normalized before extraction.
 _CHAR_TRANSLATION = str.maketrans(
@@ -38,8 +40,10 @@ _RE_APOS_PREFIX_SPACE = re.compile(r"\b([A-Za-z])'\s+([A-Za-z])")
 _RE_COMMA_NO_SPACE = re.compile(r",(?=\S)")
 _RE_MULTI_SPACE = re.compile(r"\s+")
 _RE_NON_ALNUM = re.compile(r"[^A-Z0-9]")
-# Split joint names on '&' or '/' while avoiding "c/o".
-_RE_JOINT_SPLIT = re.compile(r"\s*(?:&|(?<!\bc)/(?!o\b))\s*", flags=re.IGNORECASE)
+# Split joint names on '&' or '/' while avoiding "c/o" and "N/A".
+_RE_JOINT_SPLIT = re.compile(
+    r"\s*(?:&|(?<!\bc)(?<!\bn)/(?!o\b)(?!a\b))\s*", flags=re.IGNORECASE
+)
 
 PLACEHOLDER_STRINGS = frozenset(
     {
@@ -130,7 +134,8 @@ def normalize_unicode(text: str) -> str:
     """Normalize Unicode compatibility forms, curly punctuation, and control chars."""
     normalized = unicodedata.normalize("NFKC", text)
     normalized = normalized.translate(_CHAR_TRANSLATION)
-    normalized = _RE_CONTROL_OR_ZW.sub(" ", normalized)
+    normalized = _RE_ZERO_WIDTH.sub("", normalized)
+    normalized = _RE_CONTROL.sub(" ", normalized)
     return _RE_MULTI_SPACE.sub(" ", normalized).strip()
 
 
@@ -214,7 +219,7 @@ def split_hybrid_surname(surname: str) -> tuple[str, ...]:
                 grouped.append(tail)
 
         for comp in grouped:
-            if comp and comp not in components:
+            if comp:
                 components.append(comp)
 
     return tuple(components)
@@ -234,7 +239,7 @@ def _split_joint(text: str) -> list[str]:
         if shared_last:
             propagated = [first_part]
             for part in parts[1:]:
-                if "," not in part and len(part.split()) <= 2:
+                if "," not in part and len(part.split()) == 1:
                     propagated.append(f"{shared_last}, {part}")
                 else:
                     propagated.append(part)
@@ -270,7 +275,13 @@ def normalize_raw_name(
     if is_placeholder(normalized):
         return [HygieneResult(raw=raw, cleaned="", is_placeholder=True)]
 
-    slices = _split_joint(normalized) if split_joint else [normalized]
+    # Extract outer parenthetical/bracket annotations BEFORE joint-name
+    # splitting so "(D/CA)" or "(A & B)" is never split across two people.
+    stripped, outer_paren = _extract_matches(_RE_PARENS, normalized)
+    stripped, outer_bracket = _extract_matches(_RE_BRACKETS, stripped)
+    outer_annotations = [*outer_paren, *outer_bracket]
+
+    slices = _split_joint(stripped) if split_joint else [stripped]
     results: list[HygieneResult] = []
 
     for piece in slices:
@@ -279,7 +290,7 @@ def normalize_raw_name(
         text, dq_nicks = _extract_matches(_RE_DOUBLE_QUOTED, text)
         text, sq_nicks = _extract_matches(_RE_SINGLE_QUOTED, text)
 
-        annotations = [*paren_annots, *bracket_annots]
+        annotations = [*outer_annotations, *paren_annots, *bracket_annots]
         nicknames = [*dq_nicks, *sq_nicks]
 
         text = _RE_APOS_PREFIX_SPACE.sub(r"\1'\2", text)

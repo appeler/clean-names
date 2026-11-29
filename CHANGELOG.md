@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to `clean-names` are documented in this file.
+
+## [0.3.0] - 2026-11-28
+
+### Added
+
+- **Pre-parse hygiene (`clean_names.hygiene`):** Unicode NFKC normalization, curly quote/dash cleanup, control and zero-width character stripping, ASCII diacritic folding (`fold_to_ascii`), placeholder detection (`N/A`, `UNKNOWN`, `(none)`), parenthetical/bracketed annotation and quoted nickname extraction without corrupting apostrophes (`O'Brien, D'Angelo`), stray apostrophe spacing repair (`D' Oyen` -> `D'Oyen`), and shared-surname propagation on joint names (`Smith, John & Jane`).
+- **U.S. Census & hybrid surname normalization:** `census_normalize()` (Word et al. 2007 / Comenetz 2016) and particle-aware `split_hybrid_surname()` (`Kennedy-Wall`, `Caraballo Santiago`, `De La Cruz`, `DE MELLO E SILVA`).
+- **Pluggable parser backends (`clean_names.parsers`):**
+  - `NameparserBackend` (default, built on `nameparser>=3.0`, with fixes for `LAST, (none)`, `SMITH, JR., JOHN`, and title-like surnames before commas).
+  - `ParsernaamBackend` (optional `[ml]` extra wrapping `appeler/parsernaam` with `ml_threshold` fallback).
+  - `LLMParserBackend` (optional `[llm]` extra) shipping `NAME_PARSE_SYSTEM_PROMPT` and strict `NAME_PARSE_JSON_SCHEMA` with `from_museclient()` and `from_batchlane()` adapters.
+  - `CascadeBackend` and `is_ambiguous()` to escalate only hard/ambiguous rows (missing surnames, non-Latin scripts, uncomma'd 3+ token names).
+- **Shared hypocorisms (`clean_names.hypocorisms`):** Bidirectional `HypocorismTable`, `DEFAULT_HYPOCORISMS`, `load_hypocorism_table()`, `get_nicknames()`, `canonical_names()`, `canonicalize_first_name()`, and opt-in `canonicalize_nicknames=True` in `process_name_list()`.
+- **Batch API & modern CLI:** `clean_names()` batch function and `clean-names` `argparse` entry point (`--parser`, `--no-split-joint`, `-o`, `-c`, `-a`, `-V`).
+
+### Changed
+
+- Migrated packaging from `setup.py` / `setup.cfg` / `requirements.txt` to `uv` (`pyproject.toml`, `uv_build`, `uv.lock`, `src/clean_names/` layout) targeting Python 3.11–3.14.
+- Replaced Travis CI and AppVeyor with GitHub Actions CI (`ruff`, `pyright`, `pytest`, `uv build`) and trusted-publishing release workflow.

@@ -67,6 +67,24 @@ def test_clean_name_empty_input() -> None:
     assert clean_name("   ") == []
 
 
+def test_clean_name_suffix_before_given_in_comma_format() -> None:
+    res = clean_name("SMITH, JR., JOHN")[0]
+    assert (res.first, res.middle, res.last, res.suffix) == (
+        "JOHN",
+        "",
+        "SMITH",
+        "JR.",
+    )
+
+    res2 = clean_name("SMITH, JR, JOHN A")[0]
+    assert (res2.first, res2.middle, res2.last, res2.suffix) == (
+        "JOHN",
+        "A.",
+        "SMITH",
+        "JR.",
+    )
+
+
 def test_process_name_list_matches_sample_output(tmp_path: Path) -> None:
     sample_in = REPO_ROOT / "sample_input.csv"
     sample_expected = REPO_ROOT / "sample_output.csv"

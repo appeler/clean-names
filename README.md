@@ -1,6 +1,9 @@
 # clean-names
 
+[![PyPI](https://img.shields.io/pypi/v/clean-names)](https://pypi.org/project/clean-names/)
 [![CI](https://github.com/appeler/clean-names/actions/workflows/ci.yml/badge.svg)](https://github.com/appeler/clean-names/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/pypi/pyversions/clean-names)](https://pypi.org/project/clean-names/)
+[![Downloads](https://static.pepy.tech/badge/clean-names)](https://pepy.tech/projects/clean-names)
 
 Clean, normalize, parse, and deduplicate lists of dirty human names in CSV files or Python.
 
@@ -8,25 +11,25 @@ Clean, normalize, parse, and deduplicate lists of dirty human names in CSV files
 
 1. **Pre-parse hygiene** (`normalize_raw_name`, `census_normalize`, `split_hybrid_surname`): Unicode NFKC normalization, curly quote/dash cleanup, placeholder detection (`N/A`, `UNKNOWN`, `(none)`), parenthetical annotation & quoted nickname extraction (without corrupting apostrophes like `O'Brien, D'Angelo`), joint-name splitting with shared-surname propagation (`Smith, John & Jane`), U.S. Census surname-table normalization (Word et al. 2007 / Comenetz 2016), and particle-aware hybrid surname splitting (`Kennedy-Wall`, `Caraballo Santiago`, `De La Cruz`).
 2. **Pluggable parsing** (`NameparserBackend`, `ParsernaamBackend`, `LLMParserBackend`, `CascadeBackend`): deterministic `nameparser>=3.0` by default, optional ML via [appeler/parsernaam](https://github.com/appeler/parsernaam), optional structured LLM parsing via [gojiplus/museclient](https://github.com/gojiplus/museclient) or [gojiplus/batchlane](https://github.com/gojiplus/batchlane), and `CascadeBackend` to escalate only ambiguous rows (such as uncomma'd multi-word Hispanic surnames).
-3. **Deterministic deduplication & CSV I/O** (`process_name_list`, `clean-names` CLI).
+3. **Deterministic deduplication, hypocorisms & CSV I/O** (`process_name_list`, `clean-names` CLI, `canonicalize_first_name`, `get_nicknames`).
 
 ## Related packages
 
 - [appeler/parsernaam](https://github.com/appeler/parsernaam) — character-level LSTM for `first_last` vs. `last_first` order detection (optional `[ml]` backend).
-- [appeler/search-names](https://github.com/appeler/search-names) — corpus search, pattern expansion, and hypocorism/alias augmentation.
+- [appeler/search-names](https://github.com/appeler/search-names) — corpus search, pattern expansion, and alias/title augmentation.
 - [gojiplus/batchlane](https://github.com/gojiplus/batchlane) & [gojiplus/museclient](https://github.com/gojiplus/museclient) — metered, cached LLM batch transport for `LLMParserBackend`.
 
 ## Installation
 
 ```bash
-uv pip install .
+pip install clean-names
 ```
 
 Optional extras:
 
 ```bash
-uv pip install ".[ml]"   # parsernaam ML backend
-uv pip install ".[llm]"  # batchlane async LLM batching
+pip install "clean-names[ml]"   # parsernaam ML backend
+pip install "clean-names[llm]"  # batchlane async LLM batching
 # For budget-capped cached Muse Spark calls:
 uv add "museclient @ git+https://github.com/gojiplus/museclient"
 ```
@@ -56,27 +59,36 @@ Options:
 
 ```python
 from clean_names import (
-    CascadeBackend,
-    LLMParserBackend,
+    canonicalize_first_name,
     clean_name,
     clean_names,
+    get_nicknames,
     process_name_list,
 )
 
 # Deterministic parsing + Census/hybrid surname fields
 cleaned = clean_name("García-López, María")
-# cleaned[0].census_last == "GARCIALOPEZ"
-# cleaned[0].surname_parts == ("GARCIA", "LOPEZ")
+assert cleaned[0].census_last == "GARCIALOPEZ"
+assert cleaned[0].surname_parts == ("GARCIA", "LOPEZ")
 
-# Batch parsing with cascade escalation to an LLM only for ambiguous rows
-# (e.g. uncomma'd 3+ word names like "Angelica Caraballo Santiago")
+# Shared hypocorism lookup (forward and reverse)
+assert canonicalize_first_name("Bob") == "ROBERT"
+assert get_nicknames("Elizabeth") == ("BETSY", "LIZ")
+
+# Batch parsing and CSV workflow
+grouped = clean_names(["HALL, GUS", "BROWN, EDMUND G JR"])
+rows = process_name_list("sample_input.csv", outfile="out.csv", col="Name")
+```
+
+For hard/ambiguous rows (such as uncomma'd multi-word surnames), escalate only ambiguous inputs via `CascadeBackend`:
+
+```python
+from clean_names import CascadeBackend, LLMParserBackend, clean_names
+
 llm = LLMParserBackend.from_batchlane("groq/llama-3.3-70b-versatile")
 cascade = CascadeBackend(escalator=llm)
 results = clean_names(["HALL, GUS", "Angelica Caraballo Santiago"], parser=cascade)
 print(cascade.last_batch_stats)
-
-# CSV workflow
-rows = process_name_list("sample_input.csv", outfile="out.csv", col="Name")
 ```
 
 ## Application

@@ -11,12 +11,17 @@ Used in two directions:
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 from clean_names.hygiene import fold_to_ascii, normalize_unicode
+
+# Split "Canonical - Nickname" on a spaced hyphen first so hyphenated names
+# like "Mary-Jane - MJ" keep their internal hyphen intact.
+_RE_MAPPING_SEP = re.compile(r"\s+-\s*|\s*-\s+")
 
 # Canonical -> nicknames mapping, unified from appeler/search-names.
 _DEFAULT_ENTRIES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
@@ -118,13 +123,16 @@ class HypocorismTable:
 
     def canonicalize(self, first_name: str) -> str:
         """Return unambiguous canonical name for a nickname, else uppercased input."""
-        key = _norm_token(first_name)
-        if not key:
+        normalized = normalize_unicode(first_name).strip().upper()
+        if not normalized:
             return ""
-        candidates = self.nickname_to_canonicals.get(key, ())
+        ascii_key = _norm_token(first_name)
+        if not ascii_key:
+            return normalized
+        candidates = self.nickname_to_canonicals.get(ascii_key, ())
         if len(candidates) == 1:
             return candidates[0]
-        return key
+        return normalized
 
 
 DEFAULT_HYPOCORISMS = HypocorismTable.from_pairs(_DEFAULT_ENTRIES)
@@ -139,7 +147,11 @@ def load_hypocorism_table(path: str | Path) -> HypocorismTable:
             line = raw_line.strip()
             if not line or line.startswith("#") or "-" not in line:
                 continue
-            left, right = line.split("-", 1)
+            parts = _RE_MAPPING_SEP.split(line, maxsplit=1)
+            if len(parts) == 2:
+                left, right = parts
+            else:
+                left, right = line.split("-", 1)
             canonicals = [part.strip() for part in left.split(",") if part.strip()]
             nicknames = [part.strip() for part in right.split(",") if part.strip()]
             if canonicals and nicknames:
