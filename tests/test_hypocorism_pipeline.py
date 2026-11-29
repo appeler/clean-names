@@ -173,3 +173,49 @@ def test_kaikki_pipeline_extraction_tiering_and_csv_loader(tmp_path: Path) -> No
     es_only = load_hypocorisms_csv(out_csv, languages=("es",))
     assert es_only.canonicalize("Pepe") == "JOSE"
     assert es_only.canonicalize("Bill") == "BILL"
+
+
+def test_gender_frequency_gate_blocks_cross_gender_dedup_trap(tmp_path: Path) -> None:
+    mod = _load_pipeline_module()
+    en_jsonl = tmp_path / "en.jsonl"
+    en_jsonl.write_text(
+        json.dumps(
+            {
+                "word": "Sonny",
+                "senses": [
+                    {
+                        "glosses": ["a diminutive of the female given name Sonia"],
+                        "tags": ["feminine"],
+                        "categories": [
+                            {"name": "English diminutives of female given names"}
+                        ],
+                    }
+                ],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    freq_csv = tmp_path / "freq.csv"
+    freq_csv.write_text("name,first_count\nSONIA,10000\nSONNY,500\n", encoding="utf-8")
+    gender_csv = tmp_path / "ssa.csv"
+    gender_csv.write_text(
+        "name,sex,count\nSONNY,M,480\nSONNY,F,20\nSONIA,F,10000\n", encoding="utf-8"
+    )
+    out_csv = tmp_path / "out.csv"
+
+    mod.main(
+        [
+            "--kaikki",
+            f"en={en_jsonl}",
+            "--freq",
+            str(freq_csv),
+            "--gender-freq",
+            str(gender_csv),
+            "-o",
+            str(out_csv),
+        ]
+    )
+    dedup_table = load_hypocorisms_csv(out_csv, dedup_only=True)
+    # Sonny (96% M) must NOT be dedup_safe for Sonia (F)
+    assert dedup_table.canonicalize("Sonny") == "SONNY"

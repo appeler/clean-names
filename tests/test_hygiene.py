@@ -8,6 +8,7 @@ from clean_names import (
     census_normalize,
     clean_name,
     fold_to_ascii,
+    is_organization,
     is_placeholder,
     normalize_raw_name,
     normalize_unicode,
@@ -177,3 +178,42 @@ def test_clean_name_preserves_title_like_surnames_before_comma() -> None:
     assert doctor.first == "John"
     assert doctor.last == "Smith"
     assert doctor.title == "Dr."
+
+
+def test_bracketed_placeholders_and_org_detection() -> None:
+    assert is_placeholder("<UNKNOWN>") is True
+    assert is_placeholder("***") is True
+    assert is_placeholder("DO NOT USE") is True
+    assert clean_name("<UNKNOWN>") == []
+
+    assert is_organization("ACME HOLDINGS LLC") is True
+    assert is_organization("FRIENDS OF JANE DOE") is True
+    assert is_organization("SMITH FOR CONGRESS") is True
+    assert is_organization("ESTATE OF JOHN DOE") is True
+    assert is_organization("Jane Smith") is False
+
+    org = clean_name("ACME HOLDINGS LLC")[0]
+    assert org.is_organization is True
+    person = clean_name("Jane Smith")[0]
+    assert person.is_organization is False
+
+
+def test_joint_name_with_middle_initials_and_couple_honorifics() -> None:
+    couple = clean_name("Smith, John A. & Jane B.")
+    assert [(c.first, c.middle, c.last) for c in couple] == [
+        ("John", "A.", "Smith"),
+        ("Jane", "B.", "Smith"),
+    ]
+
+    mr_mrs = clean_name("Mr. & Mrs. John Smith")
+    assert len(mr_mrs) == 1
+    assert mr_mrs[0].last == "Smith"
+    assert mr_mrs[0].first == "John"
+
+
+def test_non_honorific_title_like_first_names_without_adhoc_list() -> None:
+    baron = clean_name("Baron Trump")[0]
+    assert (baron.first, baron.last, baron.title) == ("Baron", "Trump", "")
+
+    pope = clean_name("Pope Smith")[0]
+    assert (pope.first, pope.last, pope.title) == ("Pope", "Smith", "")

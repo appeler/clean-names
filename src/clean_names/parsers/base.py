@@ -12,7 +12,11 @@ from clean_names.models import CleanedName
 ROMAN_NUMERALS = frozenset(
     {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"}
 )
-_RE_STD_SUFFIX = re.compile(r"\b(JR|SR|PHD)\b(?!\.)", flags=re.IGNORECASE)
+DEFAULT_DOTTED_SUFFIXES: tuple[str, ...] = ("JR", "SR", "PHD", "ESQ")
+_RE_DEFAULT_DOTTED_SUFFIX = re.compile(
+    r"\b(" + "|".join(DEFAULT_DOTTED_SUFFIXES) + r")\b(?!\.)",
+    flags=re.IGNORECASE,
+)
 
 
 def standardize_middle(middle: str) -> str:
@@ -26,11 +30,20 @@ def standardize_middle(middle: str) -> str:
     return " ".join(tokens)
 
 
-def standardize_suffix(suffix: str) -> str:
-    """Ensure JR/SR/PHD suffixes have trailing periods."""
-    if not suffix:
-        return ""
-    return _RE_STD_SUFFIX.sub(r"\1.", suffix).strip()
+def standardize_suffix(
+    suffix: str,
+    *,
+    dotted_suffixes: Sequence[str] = DEFAULT_DOTTED_SUFFIXES,
+) -> str:
+    """Ensure configured abbreviated suffixes carry trailing periods."""
+    if not suffix or not dotted_suffixes:
+        return suffix.strip()
+    if tuple(dotted_suffixes) == DEFAULT_DOTTED_SUFFIXES:
+        pattern = _RE_DEFAULT_DOTTED_SUFFIX
+    else:
+        escaped = "|".join(re.escape(s.rstrip(".")) for s in dotted_suffixes if s)
+        pattern = re.compile(rf"\b({escaped})\b(?!\.)", flags=re.IGNORECASE)
+    return pattern.sub(r"\1.", suffix).strip()
 
 
 def build_cleaned_name(
@@ -62,6 +75,7 @@ def build_cleaned_name(
         annotations=hygiene.annotations,
         census_last=census_normalize(norm_last),
         surname_parts=split_hybrid_surname(norm_last),
+        is_organization=hygiene.is_organization,
         parser_used=parser_used,
         model_score=model_score,
     )

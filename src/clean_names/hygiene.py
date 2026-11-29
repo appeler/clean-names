@@ -69,7 +69,28 @@ PLACEHOLDER_STRINGS = frozenset(
         "NOT PROVIDED",
         "NOT GIVEN",
         "NO NAME",
+        "DO NOT USE",
+        "TEST",
+        "DUMMY",
     }
+)
+
+# Unambiguous structural non-person / organization markers common in donor,
+# FEC/DIME, and administrative name columns (legal entity suffixes, political
+# committees, estates, trusts). General org-vs-person disambiguation (e.g.
+# "Apple" vs "Apple Martin") is an NER problem and intentionally out of scope.
+_RE_ORG_MARKER = re.compile(
+    r"(?:\b(?:LLC|L\.L\.C\.|INC|INC\.|CORP|CORP\.|CORPORATION|LLP|L\.L\.P\.|"
+    r"LP|LTD|LTD\.|PLLC|P\.C\.|PAC|COMMITTEE|FOUNDATION|ASSOCIATION|"
+    r"COALITION|ENTERPRISES|HOLDINGS|PARTNERS|TRUST|FUND|UNION|COMPANY)\b"
+    r"|\b(?:FRIENDS OF|ESTATE OF|COMMITTEE TO|CITIZENS FOR|AMERICANS FOR|"
+    r"PEOPLE FOR|VOTERS FOR|C/O)\b"
+    r"|\bFOR\s+(?:CONGRESS|SENATE|PRESIDENT|GOVERNOR|MAYOR|ASSEMBLY|HOUSE)\b)",
+    flags=re.IGNORECASE,
+)
+
+_COUPLE_HONORIFICS = frozenset(
+    {"MR", "MRS", "MS", "MISS", "MX", "DR", "PROF", "REV", "SEN", "REP", "HON"}
 )
 
 # Surname particles that bind to the following token rather than forming an
@@ -128,6 +149,7 @@ class HygieneResult:
     annotations: tuple[str, ...] = ()
     is_placeholder: bool = False
     last_only: bool = False
+    is_organization: bool = False
 
 
 def normalize_unicode(text: str) -> str:
@@ -153,10 +175,22 @@ def fold_to_ascii(text: str) -> str:
 
 def is_placeholder(text: str) -> bool:
     """Return True if the string is blank, a sentinel placeholder, or has no letters."""
-    compact = " ".join(text.split()).upper()
+    stripped = " ".join(text.split()).strip("<>[](){}*_-~?!.;: ")
+    compact = stripped.upper()
     if compact in PLACEHOLDER_STRINGS:
         return True
     return not any(ch.isalpha() for ch in compact)
+
+
+def is_organization(text: str) -> bool:
+    """Return True if ``text`` carries an unambiguous non-person/entity marker.
+
+    Catches legal suffixes (``LLC``, ``Inc.``, ``Corp.``), political committees
+    (``Friends of ...``, ``... for Congress``, ``PAC``), estates, and trusts.
+    """
+    if not text:
+        return False
+    return bool(_RE_ORG_MARKER.search(text))
 
 
 def census_normalize(name: str) -> str:
@@ -236,13 +270,28 @@ def split_hybrid_surname(surname: str) -> tuple[str, ...]:
     return tuple(components)
 
 
+def _looks_like_given_only(part: str) -> bool:
+    """Return True for 'Jane' or 'Jane B.' (given + initial), False for 'Jane Doe'."""
+    tokens = part.split()
+    if len(tokens) == 1:
+        return True
+    if len(tokens) == 2:
+        second = tokens[1].rstrip(".")
+        return len(second) == 1 and second.isalpha()
+    return False
+
+
 def _split_joint(text: str) -> list[str]:
     parts = [p.strip() for p in _RE_JOINT_SPLIT.split(text) if p.strip()]
     if len(parts) <= 1:
         return [text]
 
-    # Propagate shared surname for "Smith, John & Jane"
-    # -> ["Smith, John", "Smith, Jane"].
+    # Do not split couple prefixes like "Mr. & Mrs. John Smith" into two rows.
+    if parts[0].rstrip(".").upper() in _COUPLE_HONORIFICS:
+        return [text]
+
+    # Propagate shared surname for "Smith, John & Jane" and
+    # "Smith, John A. & Jane B.", without overwriting "Smith, John & Jane Doe".
     first_part = parts[0]
     if "," in first_part:
         shared_last, _ = first_part.split(",", 1)
@@ -250,7 +299,7 @@ def _split_joint(text: str) -> list[str]:
         if shared_last:
             propagated = [first_part]
             for part in parts[1:]:
-                if "," not in part and len(part.split()) == 1:
+                if "," not in part and _looks_like_given_only(part):
                     propagated.append(f"{shared_last}, {part}")
                 else:
                     propagated.append(part)
@@ -338,6 +387,7 @@ def normalize_raw_name(
                 annotations=tuple(annotations),
                 is_placeholder=False,
                 last_only=last_only,
+                is_organization=is_organization(text),
             )
         )
 
