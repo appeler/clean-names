@@ -1,0 +1,12 @@
+# Managed by copier — records template version for `copier update`. Do not edit.
+_commit: v1.7.0
+_src_path: gh:gojiplus/py-canon
+author_email: contact@gsood.com
+author_name: Gaurav Sood
+coverage_floor: 90
+default_branch: master
+description: Clean, parse, and deduplicate lists of dirty human names
+needs_cli: true
+org: appeler
+package_name: clean_names
+project_name: clean-names

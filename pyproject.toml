@@ -35,7 +35,6 @@ llm = ["batchlane"]
 
 [project.urls]
 Homepage = "https://github.com/appeler/clean-names"
-Documentation = "https://appeler.github.io/clean-names/"
 Repository = "https://github.com/appeler/clean-names"
 Issues = "https://github.com/appeler/clean-names/issues"
 
@@ -91,8 +90,13 @@ select = ["E", "W", "F", "I", "B", "C4", "UP", "N", "SIM", "RUF", "PTH", "RET", 
 "tests/**" = ["ARG"]
 
 [tool.pytest.ini_options]
+minversion = "8.0"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+log_level = "WARNING"
+xfail_strict = true
+addopts = ["--strict-config", "--strict-markers", "-ra"]
+filterwarnings = ["error"]
 
 [tool.coverage.run]
 source = ["src/clean_names"]

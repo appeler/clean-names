@@ -1,5 +1,7 @@
 """Clean, parse, and deduplicate lists of dirty human names."""
 
+from importlib.metadata import version
+
 from clean_names.core import (
     clean_name,
     clean_names,
@@ -42,7 +44,7 @@ from clean_names.parsers import (
     resolve_parser,
 )
 
-__version__ = "0.3.0"
+__version__ = version("clean-names")
 
 __all__ = [
     "DEFAULT_HYPOCORISMS",

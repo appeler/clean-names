@@ -1,10 +1,7 @@
 # clean-names
 
-[![PyPI](https://img.shields.io/pypi/v/clean-names)](https://pypi.org/project/clean-names/)
 [![CI](https://github.com/appeler/clean-names/actions/workflows/ci.yml/badge.svg)](https://github.com/appeler/clean-names/actions/workflows/ci.yml)
-[![Docs](https://github.com/appeler/clean-names/actions/workflows/docs.yml/badge.svg)](https://appeler.github.io/clean-names/)
-[![Python](https://img.shields.io/pypi/pyversions/clean-names)](https://pypi.org/project/clean-names/)
-[![Downloads](https://static.pepy.tech/badge/clean-names)](https://pepy.tech/projects/clean-names)
+[![Docs](https://github.com/appeler/clean-names/actions/workflows/docs.yml/badge.svg)](https://github.com/appeler/clean-names/actions/workflows/docs.yml)
 
 Clean, normalize, parse, and deduplicate lists of dirty human names in CSV files or Python.
 
