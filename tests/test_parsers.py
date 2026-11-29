@@ -244,3 +244,14 @@ def test_clean_names_deduplicates_identical_inputs_before_calling_llm() -> None:
     assert len(grouped) == 5
     assert seen == ["Angelica Caraballo Santiago"]
     assert all(g[0].last == "Caraballo Santiago" for g in grouped)
+
+
+def test_is_ambiguous_two_token_option_and_org_skip() -> None:
+    kim = normalize_raw_name("Kim Yeon")[0]
+    parsed_kim = NameparserBackend().parse_one(kim)
+    assert is_ambiguous(kim, parsed_kim) is False
+    assert is_ambiguous(kim, parsed_kim, escalate_two_token_uncomma=True) is True
+
+    org = normalize_raw_name("ACME HOLDINGS LLC")[0]
+    parsed_org = NameparserBackend().parse_one(org)
+    assert is_ambiguous(org, parsed_org) is False

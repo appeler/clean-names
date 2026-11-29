@@ -29,25 +29,42 @@ def _has_non_latin_letters(text: str) -> bool:
     return any(ch.isalpha() and "LATIN" not in unicodedata.name(ch, "") for ch in text)
 
 
-def is_ambiguous(hygiene: HygieneResult, parsed: CleanedName) -> bool:
+def is_ambiguous(
+    hygiene: HygieneResult,
+    parsed: CleanedName,
+    *,
+    escalate_two_token_uncomma: bool = False,
+) -> bool:
     """Return True when a deterministic parse should escalate to ML or an LLM.
 
-    Flags three high-value failure modes while leaving standard rows at $0:
-    1. Missing surname on a non-``last_only`` input.
+    Flags high-value failure modes while leaving standard rows at $0:
+    1. Missing surname on a non-``last_only`` person input.
     2. Uncomma'd 3+ token names where the middle slot is a full word (not a
        single-letter initial) — catches Hispanic double surnames such as
        ``Angelica Caraballo Santiago`` without escalating ``John Q. Smith``.
     3. Non-Latin script characters (e.g. Devanagari, CJK, Cyrillic, Arabic).
+    4. Optionally (``escalate_two_token_uncomma=True``), uncomma'd 2-token
+       names (useful when escalating to local ``ParsernaamBackend`` to catch
+       ``last_first`` inversions like ``Kim Yeon`` or ``Smith John``).
+
+    Rows flagged as ``hygiene.is_organization`` are not escalated to a
+    person-name parser.
     """
+    if hygiene.is_organization:
+        return False
+
     if not hygiene.last_only and not parsed.last:
         return True
 
     if _has_non_latin_letters(hygiene.cleaned):
         return True
 
-    if "," not in hygiene.cleaned and parsed.middle:
-        middle_tokens = [tok.rstrip(".") for tok in parsed.middle.split()]
-        if any(len(tok) > 1 for tok in middle_tokens):
+    if "," not in hygiene.cleaned:
+        if parsed.middle:
+            middle_tokens = [tok.rstrip(".") for tok in parsed.middle.split()]
+            if any(len(tok) > 1 for tok in middle_tokens):
+                return True
+        if escalate_two_token_uncomma and len(hygiene.cleaned.split()) == 2:
             return True
 
     return False

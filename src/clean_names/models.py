@@ -19,6 +19,7 @@ class CleanedName:
     annotations: tuple[str, ...] = ()
     census_last: str = ""
     surname_parts: tuple[str, ...] = ()
+    is_organization: bool = False
     parser_used: str = "nameparser"
     model_score: float | None = None
 

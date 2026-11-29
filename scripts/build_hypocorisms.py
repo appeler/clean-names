@@ -140,8 +140,8 @@ def _cat_name(cat: object) -> str:
 
 def _infer_gender(cats: Sequence[str], tags: set[str]) -> str:
     joined = " ".join(cats).lower()
-    has_m = "male given names" in joined or "masculine" in tags
-    has_f = "female given names" in joined or "feminine" in tags
+    has_m = bool(re.search(r"\bmale given names\b", joined)) or "masculine" in tags
+    has_f = bool(re.search(r"\bfemale given names\b", joined)) or "feminine" in tags
     if "unisex given names" in joined or (has_m and has_f):
         return "U"
     if has_m:
@@ -289,11 +289,36 @@ def load_frequency_table(path: str | Path) -> dict[str, int]:
     return dict(counts)
 
 
+def load_gender_frequencies(path: str | Path) -> dict[str, tuple[str, float, int]]:
+    """Load SSA-style name,sex,count CSV as key -> (majority_sex, share, total)."""
+    totals: dict[str, dict[str, int]] = defaultdict(lambda: {"M": 0, "F": 0})
+    with Path(path).open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            key = _norm_key(row.get("name") or "")
+            sex = (row.get("sex") or row.get("gender") or "").strip().upper()
+            count = int(row.get("count") or 0)
+            if key and sex in {"M", "F"} and count > 0:
+                totals[key][sex] += count
+
+    out: dict[str, tuple[str, float, int]] = {}
+    for key, counts in totals.items():
+        total = counts["M"] + counts["F"]
+        if total <= 0:
+            continue
+        if counts["M"] >= counts["F"]:
+            out[key] = ("M", counts["M"] / total, total)
+        else:
+            out[key] = ("F", counts["F"] / total, total)
+    return out
+
+
 def score_and_tier_edges(
     edges: Iterable[RawEdge],
     frequencies: Mapping[str, int],
     *,
     snapshot: str,
+    gender_frequencies: Mapping[str, tuple[str, float, int]] | None = None,
     min_canonical_freq: int = 50,
     min_variant_freq: int = 3,
     min_dedup_variant_len: int = 3,
@@ -372,9 +397,20 @@ def score_and_tier_edges(
                 and edge.variant.replace(" ", "").isalpha()
                 and (not frequencies or is_archaic or var_freq >= min_variant_freq)
             )
+            # Guard against cross-gender traps (e.g. male "Sonny" -> female "Sonia")
+            # when an SSA-style gender frequency table is supplied.
+            gender_conflict = False
+            if gender_frequencies and edge.gender in {"M", "F"}:
+                var_g = gender_frequencies.get(var_key)
+                if var_g is not None:
+                    maj_sex, maj_share, total_g = var_g
+                    if total_g >= 20 and maj_share >= 0.80 and maj_sex != edge.gender:
+                        gender_conflict = True
+
             dedup_safe = (
                 " " not in can_key
                 and is_clean_dedup_variant
+                and not gender_conflict
                 and canonical_count == 1
                 and can_key in significant_canonicals
                 and standalone_ratio <= max_standalone_ratio
@@ -428,6 +464,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Optional first-name frequency table (.parquet or .csv).",
     )
     parser.add_argument(
+        "--gender-freq",
+        default=None,
+        help="Optional SSA-style name,sex,count CSV to block cross-gender traps.",
+    )
+    parser.add_argument(
         "--snapshot", default="2026-10-31", help="Kaikki snapshot date."
     )
     parser.add_argument("-o", "--out", required=True, help="Output CSV path.")
@@ -439,7 +480,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         raw_edges.extend(extract_kaikki_edges(path, lang))
 
     frequencies = load_frequency_table(args.freq) if args.freq else {}
-    scored = score_and_tier_edges(raw_edges, frequencies, snapshot=args.snapshot)
+    gender_freqs = (
+        load_gender_frequencies(args.gender_freq) if args.gender_freq else None
+    )
+    scored = score_and_tier_edges(
+        raw_edges,
+        frequencies,
+        snapshot=args.snapshot,
+        gender_frequencies=gender_freqs,
+    )
     write_hypocorisms_csv(scored, args.out)
     return 0
 
