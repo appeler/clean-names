@@ -123,6 +123,7 @@ class HygieneResult:
     nicknames: tuple[str, ...] = ()
     annotations: tuple[str, ...] = ()
     is_placeholder: bool = False
+    last_only: bool = False
 
 
 def normalize_unicode(text: str) -> str:
@@ -283,7 +284,17 @@ def normalize_raw_name(
 
         text = _RE_APOS_PREFIX_SPACE.sub(r"\1'\2", text)
         text = _RE_COMMA_NO_SPACE.sub(", ", text)
-        text = _RE_MULTI_SPACE.sub(" ", text).strip(" ,;")
+        text = _RE_MULTI_SPACE.sub(" ", text).strip()
+
+        # Detect "LAST, (none)" / "LAST," where the given-name side of a comma
+        # was empty or a placeholder so callers keep the surviving token in last.
+        last_only = False
+        if "," in text:
+            left, right = text.split(",", 1)
+            if left.strip() and is_placeholder(right):
+                text = left.strip(" ,;")
+                last_only = True
+        text = text.strip(" ,;")
 
         if is_placeholder(text):
             results.append(
@@ -304,6 +315,7 @@ def normalize_raw_name(
                 nicknames=tuple(nicknames),
                 annotations=tuple(annotations),
                 is_placeholder=False,
+                last_only=last_only,
             )
         )
 

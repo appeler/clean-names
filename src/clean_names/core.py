@@ -20,6 +20,38 @@ ROMAN_NUMERALS = frozenset(
 )
 _RE_STD_SUFFIX = re.compile(r"\b(JR|SR|PHD)\b(?!\.)", flags=re.IGNORECASE)
 _ADHOC_FIRST_TITLES = frozenset({"POPE", "BARON", "MAHDI"})
+# Unambiguous honorifics that legitimately precede a comma-inverted surname
+# (e.g. "Dr. Smith, John"). Other title-like words before a comma (e.g.
+# "GOODMAN SMITH, JANE", "Pastor Parejo, Alfredo") belong to the surname.
+_UNAMBIGUOUS_HONORIFICS = frozenset(
+    {
+        "AMB",
+        "ATTY",
+        "BR",
+        "CAPT",
+        "COL",
+        "DAME",
+        "DR",
+        "FR",
+        "GEN",
+        "GOV",
+        "HON",
+        "LADY",
+        "LT",
+        "MISS",
+        "MR",
+        "MRS",
+        "MS",
+        "MX",
+        "PRES",
+        "PROF",
+        "REP",
+        "REV",
+        "SEN",
+        "SGT",
+        "SIR",
+    }
+)
 
 OUTPUT_COLUMNS = [
     "uniqid",
@@ -86,12 +118,38 @@ def clean_name(raw_name: str, *, split_joint: bool = True) -> list[CleanedName]:
         if hygiene.is_placeholder or not hygiene.cleaned:
             continue
 
+        if hygiene.last_only:
+            last = hygiene.cleaned
+            nickname = ", ".join(hygiene.nicknames)
+            results.append(
+                CleanedName(
+                    first="",
+                    middle="",
+                    last=last,
+                    nickname=nickname,
+                    annotations=hygiene.annotations,
+                    census_last=census_normalize(last),
+                    surname_parts=split_hybrid_surname(last),
+                )
+            )
+            continue
+
         parsed = nameparser.parse(hygiene.cleaned)
         first = parsed.given
         middle = parsed.middle
         last = parsed.family
         title = parsed.title
         roman = ""
+
+        if title and "," in hygiene.cleaned:
+            pre_comma = hygiene.cleaned.split(",", 1)[0].strip()
+            title_key = title.rstrip(".").upper()
+            if (
+                pre_comma.upper().startswith(title.upper())
+                and title_key not in _UNAMBIGUOUS_HONORIFICS
+            ):
+                last = f"{title} {last}".strip()
+                title = ""
 
         suffix_parts: list[str] = []
         for token in parsed.suffix.split(","):

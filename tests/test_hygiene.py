@@ -149,3 +149,31 @@ def test_clean_name_skips_placeholders() -> None:
     assert clean_name("N/A") == []
     assert clean_name("UNKNOWN") == []
     assert clean_name("(none)") == []
+
+
+def test_clean_name_last_only_when_given_is_placeholder() -> None:
+    cleaned = clean_name("Sebastian, (none)")
+    assert len(cleaned) == 1
+    assert cleaned[0].first == ""
+    assert cleaned[0].last == "Sebastian"
+    assert cleaned[0].census_last == "SEBASTIAN"
+    assert cleaned[0].annotations == ("none",)
+
+
+def test_clean_name_preserves_title_like_surnames_before_comma() -> None:
+    goodman = clean_name("GOODMAN SMITH, JANE")[0]
+    assert goodman.first == "JANE"
+    assert goodman.last == "GOODMAN SMITH"
+    assert goodman.title == ""
+    assert goodman.surname_parts == ("GOODMAN", "SMITH")
+
+    pastor = clean_name("Pastor Parejo, Alfredo")[0]
+    assert pastor.first == "Alfredo"
+    assert pastor.last == "Pastor Parejo"
+    assert pastor.title == ""
+    assert pastor.surname_parts == ("PASTOR", "PAREJO")
+
+    doctor = clean_name("Dr. Smith, John")[0]
+    assert doctor.first == "John"
+    assert doctor.last == "Smith"
+    assert doctor.title == "Dr."
