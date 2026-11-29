@@ -24,6 +24,7 @@ Why curated instead of depending on ``carltonnorthern/nicknames`` or
 
 from __future__ import annotations
 
+import csv
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -313,6 +314,45 @@ def get_hypocorism_table(
                 f"Unsupported hypocorism language {lang!r}. Supported: {supported}"
             )
         entries.extend(_LANGUAGE_ENTRIES[key])
+    return HypocorismTable.from_pairs(entries)
+
+
+def load_hypocorisms_csv(
+    path: str | Path,
+    *,
+    dedup_only: bool = False,
+    include_archaic: bool = False,
+    languages: Sequence[str] | None = None,
+) -> HypocorismTable:
+    """Load the 14-column CSV produced by ``scripts/build_hypocorisms.py``.
+
+    Args:
+        path: Path to the pipeline-generated CSV.
+        dedup_only: If ``True``, keep only rows marked ``dedup_safe=true``.
+        include_archaic: If ``True``, include rows marked ``is_archaic=true``
+            (useful for historical corpora); defaults to ``False``.
+        languages: Optional language filter (e.g. ``("en", "es")``).
+    """
+    allowed_langs = (
+        {lang.strip().lower() for lang in languages} if languages is not None else None
+    )
+    entries: list[tuple[list[str], list[str]]] = []
+    with Path(path).open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            lang = (row.get("lang") or "").strip().lower()
+            if allowed_langs is not None and lang not in allowed_langs:
+                continue
+            is_archaic = (row.get("is_archaic") or "").strip().lower() == "true"
+            dedup_safe = (row.get("dedup_safe") or "").strip().lower() == "true"
+            if is_archaic and not include_archaic:
+                continue
+            if dedup_only and not dedup_safe:
+                continue
+            can = (row.get("canonical_key") or row.get("canonical") or "").strip()
+            var = (row.get("variant_key") or row.get("variant") or "").strip()
+            if can and var:
+                entries.append(([can], [var]))
     return HypocorismTable.from_pairs(entries)
 
 
