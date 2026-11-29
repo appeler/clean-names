@@ -63,6 +63,13 @@ class NameparserBackend:
             )
 
         parsed = nameparser.parse(hygiene.cleaned)
+        # Re-parse "SMITH, JR., JOHN" where the given name landed in suffix.
+        comma_suffixes = [p.strip() for p in parsed.suffix.split(",") if p.strip()]
+        if len(comma_suffixes) >= 2 and not parsed.given and parsed.family:
+            reordered = (
+                f"{parsed.family}, {' '.join(comma_suffixes[1:])}, {comma_suffixes[0]}"
+            )
+            parsed = nameparser.parse(reordered)
         first = parsed.given
         middle = parsed.middle
         last = parsed.family
