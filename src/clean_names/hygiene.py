@@ -132,6 +132,9 @@ class HygieneResult:
 
 def normalize_unicode(text: str) -> str:
     """Normalize Unicode compatibility forms, curly punctuation, and control chars."""
+    if text.isascii():
+        cleaned = _RE_CONTROL.sub(" ", text)
+        return " ".join(cleaned.split())
     normalized = unicodedata.normalize("NFKC", text)
     normalized = normalized.translate(_CHAR_TRANSLATION)
     normalized = _RE_ZERO_WIDTH.sub("", normalized)
@@ -141,6 +144,8 @@ def normalize_unicode(text: str) -> str:
 
 def fold_to_ascii(text: str) -> str:
     """Fold diacritics to plain ASCII characters (e.g. 'García' -> 'Garcia')."""
+    if text.isascii():
+        return text
     decomposed = unicodedata.normalize("NFD", text)
     stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
     return stripped.encode("ascii", "ignore").decode("ascii")
@@ -148,7 +153,7 @@ def fold_to_ascii(text: str) -> str:
 
 def is_placeholder(text: str) -> bool:
     """Return True if the string is blank, a sentinel placeholder, or has no letters."""
-    compact = _RE_MULTI_SPACE.sub(" ", text).strip().upper()
+    compact = " ".join(text.split()).upper()
     if compact in PLACEHOLDER_STRINGS:
         return True
     return not any(ch.isalpha() for ch in compact)
@@ -161,6 +166,8 @@ def census_normalize(name: str) -> str:
     uppercase, and strip all punctuation and internal spaces (e.g.
     ``"De La Cruz"`` -> ``"DELACRUZ"``, ``"Smith-Jones"`` -> ``"SMITHJONES"``).
     """
+    if name.isascii() and name.isalnum():
+        return name.upper()
     ascii_upper = fold_to_ascii(normalize_unicode(name)).upper()
     return _RE_NON_ALNUM.sub("", ascii_upper)
 
@@ -178,6 +185,10 @@ def split_hybrid_surname(surname: str) -> tuple[str, ...]:
     - ``"Van Der Meer"`` -> ``("VANDERMEER",)``
     - ``"Torres O'Connor"`` -> ``("TORRES", "OCONNOR")``
     """
+    if not surname:
+        return ()
+    if surname.isascii() and surname.isalnum():
+        return (surname.upper(),)
     normalized = normalize_unicode(surname)
     if not normalized:
         return ()

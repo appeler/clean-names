@@ -216,3 +216,31 @@ def test_is_ambiguous_flags_non_latin_script() -> None:
     hygiene = normalize_raw_name("देव शर्मा")[0]
     parsed = NameparserBackend().parse_one(hygiene)
     assert is_ambiguous(hygiene, parsed) is True
+
+
+def test_clean_names_deduplicates_identical_inputs_before_calling_llm() -> None:
+    seen: list[str] = []
+
+    def fake_llm(prompts: Sequence[str]) -> list[Mapping[str, Any]]:
+        seen.extend(prompts)
+        return [
+            {
+                "title": "",
+                "first": "Angelica",
+                "middle": "",
+                "last": "Caraballo Santiago",
+                "suffix": "",
+                "roman_numeral": "",
+                "nickname": "",
+            }
+            for _ in prompts
+        ]
+
+    backend = LLMParserBackend(fake_llm, parser_name="llm:test")
+    grouped = clean_names(
+        ["Angelica Caraballo Santiago"] * 5,
+        parser=backend,
+    )
+    assert len(grouped) == 5
+    assert seen == ["Angelica Caraballo Santiago"]
+    assert all(g[0].last == "Caraballo Santiago" for g in grouped)
