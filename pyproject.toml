@@ -11,7 +11,6 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [
     {name = "Gaurav Sood", email = "contact@gsood.com"},
-    {name = "Suriyan Laohaprapanon"},
 ]
 keywords = ["names", "name-cleaning", "name-parsing", "deduplication", "csv"]
 classifiers = [

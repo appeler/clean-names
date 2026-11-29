@@ -4,7 +4,5 @@ title: "clean-names"
 authors:
   - family-names: "Sood"
     given-names: "Gaurav"
-  - family-names: "Laohaprapanon"
-    given-names: "Suriyan"
 repository-code: "https://github.com/appeler/clean-names"
 license: MIT
