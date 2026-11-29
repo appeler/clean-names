@@ -31,6 +31,10 @@ dependencies = [
     "nameparser>=3.0",
 ]
 
+[project.optional-dependencies]
+ml = ["parsernaam", "pandas"]
+llm = ["batchlane"]
+
 [project.urls]
 Homepage = "https://github.com/appeler/clean-names"
 Repository = "https://github.com/appeler/clean-names"

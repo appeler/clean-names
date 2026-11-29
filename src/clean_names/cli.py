@@ -44,6 +44,20 @@ def build_parser() -> argparse.ArgumentParser:
         help="Export all names without deduplicating.",
     )
     parser.add_argument(
+        "-p",
+        "--parser",
+        choices=("nameparser", "parsernaam"),
+        default="nameparser",
+        help="Parser backend to use (default: nameparser).",
+    )
+    parser.add_argument(
+        "--no-split-joint",
+        action="store_true",
+        dest="no_split_joint",
+        default=False,
+        help="Keep joint names containing '&' or '/' as a single record.",
+    )
+    parser.add_argument(
         "-V",
         "--version",
         action="version",
@@ -60,6 +74,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         outfile=args.outfile,
         col=args.column,
         include_all=args.include_all,
+        parser=args.parser,
+        split_joint=not args.no_split_joint,
     )
     return 0
 
