@@ -7,6 +7,10 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from clean_names.hygiene import HygieneResult, normalize_raw_name
+from clean_names.hypocorisms import (
+    DEFAULT_HYPOCORISMS,
+    HypocorismTable,
+)
 from clean_names.models import CleanedName
 from clean_names.parsers import ParserBackend, resolve_parser
 
@@ -81,6 +85,8 @@ def process_name_list(
     *,
     parser: str | ParserBackend = "nameparser",
     split_joint: bool = True,
+    canonicalize_nicknames: bool = False,
+    hypocorisms: HypocorismTable = DEFAULT_HYPOCORISMS,
 ) -> list[dict[str, str | int]]:
     """Read a CSV file, parse and clean names, and optionally write results to CSV."""
     in_path = Path(infile)
@@ -106,6 +112,8 @@ def process_name_list(
     for row, cleaned_list in zip(input_rows, parsed_groups, strict=True):
         for cleaned in cleaned_list:
             key = cleaned.dedup_key
+            if canonicalize_nicknames:
+                key = (hypocorisms.canonicalize(key[0]).lower(), key[1], key[2])
             if include_all or key not in seen:
                 seen.add(key)
                 rowid += 1
