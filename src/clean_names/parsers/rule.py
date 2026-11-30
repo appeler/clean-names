@@ -1,7 +1,5 @@
 """Deterministic rule-based parser backend built on nameparser>=3.0."""
 
-from __future__ import annotations
-
 from collections.abc import Sequence
 
 import nameparser

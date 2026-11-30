@@ -1,7 +1,5 @@
 """Pre-parse name hygiene, Census normalization, and hybrid surname splitting."""
 
-from __future__ import annotations
-
 import re
 import unicodedata
 from dataclasses import dataclass

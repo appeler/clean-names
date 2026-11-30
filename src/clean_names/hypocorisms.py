@@ -1,15 +1,13 @@
 """Bidirectional first-name hypocorism (nickname <-> canonical) tables.
 
-Ships curated English and Spanish mappings as package data
-(``clean_names/data/hypocorisms.csv``) loaded lazily on first use, and supports
+Ships curated English and Spanish mappings as typed JSON package data
+(``clean_names/data/hypocorisms.json``) loaded lazily on first use, and supports
 loading larger CSVs built by ``scripts/build_hypocorisms.py`` or plain
 ``Canonical - Nick1, Nick2`` text files.
 """
 
-from __future__ import annotations
-
 import csv
-import io
+import json
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -17,6 +15,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
+from types import MappingProxyType
+from typing import Any, Self
 
 from clean_names.hygiene import fold_to_ascii, normalize_unicode
 
@@ -39,7 +39,7 @@ class HypocorismTable:
     def from_pairs(
         cls,
         entries: Iterable[tuple[Iterable[str], Iterable[str]]],
-    ) -> HypocorismTable:
+    ) -> Self:
         """Build a normalized bidirectional table from ``(canonicals, nicknames)``."""
         c2n: dict[str, set[str]] = defaultdict(set)
         n2c: dict[str, set[str]] = defaultdict(set)
@@ -51,8 +51,12 @@ class HypocorismTable:
                     c2n[can].add(nick)
                     n2c[nick].add(can)
         return cls(
-            canonical_to_nicknames={k: tuple(sorted(v)) for k, v in c2n.items()},
-            nickname_to_canonicals={k: tuple(sorted(v)) for k, v in n2c.items()},
+            canonical_to_nicknames=MappingProxyType(
+                {k: tuple(sorted(v)) for k, v in c2n.items()}
+            ),
+            nickname_to_canonicals=MappingProxyType(
+                {k: tuple(sorted(v)) for k, v in n2c.items()}
+            ),
         )
 
     def nicknames_for(self, first_name: str) -> tuple[str, ...]:
@@ -79,26 +83,32 @@ class HypocorismTable:
         return normalized
 
 
-def _load_hypocorisms_reader(
-    reader: Iterable[Mapping[str, str]],
+def _parse_bool(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value or "").strip().lower() == "true"
+
+
+def _load_hypocorisms_rows(
+    rows: Iterable[Mapping[str, Any]],
     *,
     dedup_only: bool = False,
     include_archaic: bool = False,
     allowed_langs: set[str] | None = None,
 ) -> HypocorismTable:
     entries: list[tuple[list[str], list[str]]] = []
-    for row in reader:
-        lang = (row.get("lang") or "").strip().lower()
+    for row in rows:
+        lang = str(row.get("lang") or "").strip().lower()
         if allowed_langs is not None and lang not in allowed_langs:
             continue
-        is_archaic = (row.get("is_archaic") or "").strip().lower() == "true"
-        dedup_safe = (row.get("dedup_safe") or "").strip().lower() == "true"
+        is_archaic = _parse_bool(row.get("is_archaic"))
+        dedup_safe = _parse_bool(row.get("dedup_safe"))
         if is_archaic and not include_archaic:
             continue
         if dedup_only and not dedup_safe:
             continue
-        can = (row.get("canonical_key") or row.get("canonical") or "").strip()
-        var = (row.get("variant_key") or row.get("variant") or "").strip()
+        can = str(row.get("canonical_key") or row.get("canonical") or "").strip()
+        var = str(row.get("variant_key") or row.get("variant") or "").strip()
         if can and var:
             entries.append(([can], [var]))
     return HypocorismTable.from_pairs(entries)
@@ -110,14 +120,14 @@ def _load_packaged_table(
     dedup_only: bool,
     include_archaic: bool,
 ) -> HypocorismTable:
-    data_file = resources.files("clean_names.data").joinpath("hypocorisms.csv")
-    with io.StringIO(data_file.read_text(encoding="utf-8"), newline="") as f:
-        return _load_hypocorisms_reader(
-            csv.DictReader(f),
-            dedup_only=dedup_only,
-            include_archaic=include_archaic,
-            allowed_langs=set(langs),
-        )
+    data_file = resources.files("clean_names.data").joinpath("hypocorisms.json")
+    rows: list[dict[str, Any]] = json.loads(data_file.read_text(encoding="utf-8"))
+    return _load_hypocorisms_rows(
+        rows,
+        dedup_only=dedup_only,
+        include_archaic=include_archaic,
+        allowed_langs=set(langs),
+    )
 
 
 def get_hypocorism_table(
@@ -135,7 +145,7 @@ def get_hypocorism_table(
 
     Returns:
         Cached ``HypocorismTable`` loaded lazily from
-        ``clean_names/data/hypocorisms.csv``.
+        ``clean_names/data/hypocorisms.json``.
 
     Raises:
         ValueError: If an unsupported language code is requested.
@@ -179,7 +189,7 @@ def load_hypocorisms_csv(
         {lang.strip().lower() for lang in languages} if languages is not None else None
     )
     with Path(path).open(encoding="utf-8-sig", newline="") as f:
-        return _load_hypocorisms_reader(
+        return _load_hypocorisms_rows(
             csv.DictReader(f),
             dedup_only=dedup_only,
             include_archaic=include_archaic,

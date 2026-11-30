@@ -110,4 +110,7 @@ def test_iter_clean_csv_canonicalize_nicknames_dedup(tmp_path: Path) -> None:
     with_canon = list(iter_clean_csv(infile, canonicalize_nicknames=True))
     # Bob -> Robert and Pepe -> José collapse; Al/Albert/Alfred stay distinct
     assert len(with_canon) == 5
-    assert get_hypocorism_table().canonicalize("Bob") == "ROBERT"
+    table = get_hypocorism_table()
+    assert table.canonicalize("Bob") == "ROBERT"
+    with pytest.raises(TypeError):
+        table.canonical_to_nicknames["BOB"] = ()  # type: ignore[index]

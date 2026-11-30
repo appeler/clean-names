@@ -4,11 +4,9 @@ Delegates transport, caching, spend caps, and async batching to
 ``gojiplus/museclient`` or ``gojiplus/batchlane`` (or any custom callable).
 """
 
-from __future__ import annotations
-
 import json
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import Any, Self
 
 from clean_names.hygiene import HygieneResult
 from clean_names.models import CleanedName
@@ -110,7 +108,7 @@ class LLMParserBackend:
         max_completion_tokens: int = 256,
         reasoning_effort: str = "low",
         fallback: ParserBackend | None = None,
-    ) -> LLMParserBackend:
+    ) -> Self:
         """Create an LLM backend backed by ``museclient.Client``."""
 
         def _run(prompts: Sequence[str]) -> list[Mapping[str, Any] | str | None]:
@@ -138,7 +136,7 @@ class LLMParserBackend:
         *,
         fallback: ParserBackend | None = None,
         **map_kwargs: Any,
-    ) -> LLMParserBackend:
+    ) -> Self:
         """Create an LLM backend backed by ``batchlane.map``."""
         try:
             import batchlane as bl  # type: ignore[import-not-found]

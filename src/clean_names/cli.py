@@ -1,7 +1,5 @@
 """Command-line interface for clean-names."""
 
-from __future__ import annotations
-
 import argparse
 from collections.abc import Sequence
 

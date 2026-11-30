@@ -1,7 +1,5 @@
 """Cascade parser backend that escalates only ambiguous rows."""
 
-from __future__ import annotations
-
 import unicodedata
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass

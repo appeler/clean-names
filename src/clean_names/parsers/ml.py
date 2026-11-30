@@ -1,7 +1,5 @@
 """Optional ML parser backend wrapping appeler/parsernaam."""
 
-from __future__ import annotations
-
 from collections.abc import Callable, Mapping, Sequence
 from math import isfinite
 from typing import Any

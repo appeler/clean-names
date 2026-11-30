@@ -1,7 +1,5 @@
 """Data models for cleaned and parsed human names."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 
 

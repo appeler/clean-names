@@ -1,8 +1,8 @@
 # Hypocorisms
 
-`clean-names` ships a curated English and Spanish hypocorism table as package
-data (`clean_names/data/hypocorisms.csv`), loaded lazily on first use and
-cached in memory.
+`clean-names` ships a curated English and Spanish hypocorism table as typed
+JSON package data (`clean_names/data/hypocorisms.json`), loaded lazily on first
+use and cached in memory.
 
 ## Forward, reverse, and safe canonicalization
 

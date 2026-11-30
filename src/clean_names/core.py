@@ -1,7 +1,5 @@
 """Core name cleaning, parsing, and streaming CSV functions."""
 
-from __future__ import annotations
-
 import csv
 from collections.abc import Iterable, Iterator
 from itertools import islice
