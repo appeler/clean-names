@@ -1,17 +1,13 @@
-"""Core name cleaning, parsing, and CSV processing functions."""
-
-from __future__ import annotations
+"""Core name cleaning, parsing, and streaming CSV functions."""
 
 import csv
 from collections.abc import Iterable, Iterator
+from dataclasses import replace
 from itertools import islice
 from pathlib import Path
 
 from clean_names.hygiene import HygieneResult, normalize_raw_name
-from clean_names.hypocorisms import (
-    DEFAULT_HYPOCORISMS,
-    HypocorismTable,
-)
+from clean_names.hypocorisms import HypocorismTable, get_hypocorism_table
 from clean_names.models import CleanedName
 from clean_names.parsers import ParserBackend, resolve_parser
 
@@ -30,27 +26,47 @@ def _parse_unique(
     items: list[HygieneResult],
     backend: ParserBackend,
 ) -> list[CleanedName]:
-    """Deduplicate identical HygieneResults before calling backend.parse_batch.
+    """Deduplicate identical parse inputs before calling backend.parse_batch.
 
-    Avoids re-parsing repeated raw names (and avoids paying twice on ML/LLM
-    backends when identical strings recur in a batch).
+    Keys on ``(item.cleaned, item.last_only)`` so variants that differ only in
+    raw spacing or annotations are parsed (and billed on ML/LLM backends) once,
+    while preserving each input's own nicknames, annotations, and org flag.
     """
     if not items:
         return []
     unique_items: list[HygieneResult] = []
-    index_by_item: dict[HygieneResult, int] = {}
+    index_by_key: dict[tuple[str, bool], int] = {}
     positions: list[int] = []
 
     for item in items:
-        idx = index_by_item.get(item)
+        key = (item.cleaned, item.last_only)
+        idx = index_by_key.get(key)
         if idx is None:
             idx = len(unique_items)
-            index_by_item[item] = idx
+            index_by_key[key] = idx
             unique_items.append(item)
         positions.append(idx)
 
     unique_parsed = backend.parse_batch(unique_items)
-    return [unique_parsed[idx] for idx in positions]
+    results: list[CleanedName] = []
+    for item, idx in zip(items, positions, strict=True):
+        base = unique_parsed[idx]
+        if (
+            item.nicknames == unique_items[idx].nicknames
+            and item.annotations == unique_items[idx].annotations
+            and item.is_organization == unique_items[idx].is_organization
+        ):
+            results.append(base)
+        else:
+            results.append(
+                replace(
+                    base,
+                    nickname=item.nicknames[0] if item.nicknames else "",
+                    annotations=item.annotations,
+                    is_organization=item.is_organization,
+                )
+            )
+    return results
 
 
 def clean_name(
@@ -114,7 +130,7 @@ def iter_clean_csv(
     parser: str | ParserBackend = "nameparser",
     split_joint: bool = True,
     canonicalize_nicknames: bool = False,
-    hypocorisms: HypocorismTable = DEFAULT_HYPOCORISMS,
+    hypocorisms: HypocorismTable | None = None,
     chunk_size: int = 10_000,
 ) -> Iterator[dict[str, str | int]]:
     """Stream-clean a CSV file in bounded-memory chunks, yielding output rows."""
@@ -122,6 +138,11 @@ def iter_clean_csv(
         raise ValueError("chunk_size must be at least 1")
 
     backend = resolve_parser(parser)
+    table = (
+        (hypocorisms if hypocorisms is not None else get_hypocorism_table())
+        if canonicalize_nicknames
+        else None
+    )
     in_path = Path(infile)
     seen: set[tuple[str, str, str]] = set()
     rowid = 0
@@ -143,37 +164,74 @@ def iter_clean_csv(
             )
             for row, cleaned_list in zip(chunk, parsed_groups, strict=True):
                 for cleaned in cleaned_list:
+                    if include_all:
+                        rowid += 1
+                        yield {
+                            **{c: row.get(c) or "" for c in source_columns},
+                            "uniqid": rowid,
+                            **cleaned.to_output_dict(),
+                        }
+                        continue
                     key = cleaned.dedup_key
-                    if canonicalize_nicknames:
+                    if table is not None:
                         key = (
-                            hypocorisms.canonicalize(key[0]).lower(),
+                            table.canonicalize(key[0]).lower(),
                             key[1],
                             key[2],
                         )
-                    if include_all or key not in seen:
+                    if key not in seen:
                         seen.add(key)
                         rowid += 1
                         yield {
-                            **{c: row[c] for c in source_columns},
+                            **{c: row.get(c) or "" for c in source_columns},
                             "uniqid": rowid,
                             **cleaned.to_output_dict(),
                         }
 
 
-def process_name_list(
+def clean_csv(
     infile: str | Path,
-    outfile: str | Path | None = None,
+    outfile: str | Path,
     col: str = "Name",
     include_all: bool = False,
     *,
     parser: str | ParserBackend = "nameparser",
     split_joint: bool = True,
     canonicalize_nicknames: bool = False,
-    hypocorisms: HypocorismTable = DEFAULT_HYPOCORISMS,
+    hypocorisms: HypocorismTable | None = None,
     chunk_size: int = 10_000,
-) -> list[dict[str, str | int]]:
-    """Read a CSV file, parse and clean names, and optionally write results to CSV."""
+) -> int:
+    """Stream-clean a CSV file directly to ``outfile`` in bounded memory.
+
+    Args:
+        infile: Path to the input CSV file.
+        outfile: Path to write the cleaned CSV file (must differ from ``infile``).
+        col: Column name in ``infile`` containing raw names.
+        include_all: If ``True``, keep duplicate names instead of deduplicating.
+        parser: Parser backend name or instance.
+        split_joint: If ``True``, split joint names like ``"John & Jane Smith"``.
+        canonicalize_nicknames: If ``True``, canonicalize unambiguous nicknames
+            when deduplicating.
+        hypocorisms: Optional custom ``HypocorismTable`` (defaults to the
+            packaged English/Spanish table when ``canonicalize_nicknames=True``).
+        chunk_size: Number of CSV rows buffered per batch.
+
+    Returns:
+        Number of cleaned rows written to ``outfile``.
+
+    Raises:
+        KeyError: If ``col`` is not present in ``infile``.
+        ValueError: If ``chunk_size < 1`` or ``infile`` and ``outfile`` resolve
+            to the same file.
+    """
+    if chunk_size < 1:
+        raise ValueError("chunk_size must be at least 1")
+
     in_path = Path(infile)
+    out_path = Path(outfile)
+    if in_path.resolve() == out_path.resolve():
+        raise ValueError("infile and outfile must be different paths")
+
     with in_path.open(encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames is None or col not in reader.fieldnames:
@@ -192,16 +250,12 @@ def process_name_list(
         chunk_size=chunk_size,
     )
 
-    rows_out: list[dict[str, str | int]] = []
-    if outfile is not None:
-        out_path = Path(outfile)
-        with out_path.open("w", encoding="utf-8", newline="") as of:
-            writer = csv.DictWriter(of, fieldnames=fieldnames)
-            writer.writeheader()
-            for out_row in row_iter:
-                writer.writerow(out_row)
-                rows_out.append(out_row)
-    else:
-        rows_out = list(row_iter)
+    written = 0
+    with out_path.open("w", encoding="utf-8", newline="") as of:
+        writer = csv.DictWriter(of, fieldnames=fieldnames)
+        writer.writeheader()
+        for out_row in row_iter:
+            writer.writerow(out_row)
+            written += 1
 
-    return rows_out
+    return written

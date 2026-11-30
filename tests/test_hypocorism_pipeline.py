@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from clean_names import load_hypocorisms_csv
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -219,3 +221,70 @@ def test_gender_frequency_gate_blocks_cross_gender_dedup_trap(tmp_path: Path) ->
     dedup_table = load_hypocorisms_csv(out_csv, dedup_only=True)
     # Sonny (96% M) must NOT be dedup_safe for Sonia (F)
     assert dedup_table.canonicalize("Sonny") == "SONNY"
+
+
+def test_builder_cyrillic_bad_freq_header_and_order_independent_archaic(
+    tmp_path: Path,
+) -> None:
+    mod = _load_pipeline_module()
+
+    # Cyrillic Russian diminutive preserved rather than emptied by ASCII folding
+    ru_jsonl = tmp_path / "ru.jsonl"
+    ru_jsonl.write_text(
+        json.dumps(
+            {
+                "word": "Саша",
+                "senses": [
+                    {
+                        "glosses": ["a diminutive of the male given name Александр"],
+                        "tags": ["masculine"],
+                        "categories": [
+                            {"name": "Russian diminutives of male given names"}
+                        ],
+                    }
+                ],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    ru_edges = mod.extract_kaikki_edges(ru_jsonl, "ru")
+    assert len(ru_edges) == 1
+    assert (ru_edges[0].canonical, ru_edges[0].variant) == ("Александр", "Саша")
+
+    # Missing count column raises ValueError instead of silently returning {}
+    bad_freq = tmp_path / "bad_freq.csv"
+    bad_freq.write_text("name,frequency\nALEX,900\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="first_count"):
+        mod.load_frequency_table(bad_freq)
+
+    # Archaic sense appearing before current sense stays non-archaic
+    en_jsonl = tmp_path / "order.jsonl"
+    en_jsonl.write_text(
+        json.dumps(
+            {
+                "word": "Rob",
+                "senses": [
+                    {
+                        "glosses": ["a diminutive of the male given name Robert"],
+                        "tags": ["masculine", "archaic"],
+                        "categories": [
+                            {"name": "English diminutives of male given names"}
+                        ],
+                    },
+                    {
+                        "glosses": ["a diminutive of the male given name Robert"],
+                        "tags": ["masculine"],
+                        "categories": [
+                            {"name": "English diminutives of male given names"}
+                        ],
+                    },
+                ],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    edges = mod.extract_kaikki_edges(en_jsonl, "en")
+    assert len(edges) == 1
+    assert "archaic" not in edges[0].tags

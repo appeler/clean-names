@@ -1,244 +1,27 @@
-"""Shared hypocorism (nickname <-> canonical first name) tables.
+"""Bidirectional first-name hypocorism (nickname <-> canonical) tables.
 
-Used in two directions:
-- Forward (``canonicalize_first_name`` / ``canonical_names``): map nicknames
-  like ``"Bob"`` -> ``"ROBERT"`` or ``"Pepe"`` -> ``"JOSE"`` for opt-in
-  deduplication in ``clean-names``. Ambiguous nicknames (e.g. ``"Al"`` ->
-  ``ALBERT`` / ``ALFRED``, ``"Pat"`` -> ``PATRICIA`` / ``PATRICK``,
-  ``"Beto"`` -> ``ALBERTO`` / ``HUMBERTO`` / ``NORBERTO`` / ``ROBERTO``) are
-  never silently collapsed.
-- Reverse (``get_nicknames``): expand canonical names like ``"Elizabeth"`` ->
-  ``("BETH", "BETSY", "BETTY", "LIZ", "LIZZIE")`` or ``"Francisco"`` ->
-  ``("CURRO", "FRAN", "KIKO", "PACO", "PANCHO")`` for corpus search
-  augmentation in ``search-names``.
-
-Why curated instead of depending on ``carltonnorthern/nicknames`` or
-``opensanctions/rigour``:
-- ``carltonnorthern/nicknames`` (v1.0.1) contains noisy/archaic pairs that
-  corrupt deduplication (e.g. ``Robert -> bill, billy, dobbin, hobkin``,
-  ``Aaron -> erin``, ``David -> day``) and has near-zero Spanish coverage.
-- ``opensanctions/rigour`` pulls in ``pyicu`` (native C++ ICU build) and
-  merges cross-lingual cognates for sanctions-screening recall rather than
-  high-precision hypocorisms.
+Ships curated English and Spanish mappings as typed JSON package data
+(``clean_names/data/hypocorisms.json``) loaded lazily on first use, and supports
+loading larger CSVs built by ``scripts/build_hypocorisms.py`` or plain
+``Canonical - Nick1, Nick2`` text files.
 """
 
-from __future__ import annotations
-
 import csv
+import json
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
+from importlib import resources
 from pathlib import Path
+from types import MappingProxyType
+from typing import Any, Self
 
 from clean_names.hygiene import fold_to_ascii, normalize_unicode
 
-# Split "Canonical - Nickname" on a spaced hyphen first so hyphenated names
-# like "Mary-Jane - MJ" keep their internal hyphen intact.
-_RE_MAPPING_SEP = re.compile(r"\s+-\s*|\s*-\s+")
-
-_Entry = tuple[tuple[str, ...], tuple[str, ...]]
-
-_ENGLISH_ENTRIES: tuple[_Entry, ...] = (
-    (("ABIGAIL",), ("ABBY", "ABBIE")),
-    (("ABRAHAM",), ("ABE",)),
-    (("ALBERT",), ("AL", "BERT")),
-    (("ALEXANDER",), ("AL", "ALEX", "XANDER")),
-    (("ALEXANDRA",), ("ALEX", "LEXI", "LEXIE")),
-    (("ALFRED",), ("AL", "FRED")),
-    (("ALLISON", "ALISON"), ("ALLIE", "ALLY")),
-    (("AMANDA",), ("MANDY",)),
-    (("ANDREW",), ("ANDY", "DREW")),
-    (("ANGELA",), ("ANGIE",)),
-    (("ANTHONY",), ("TONY",)),
-    (("ARTHUR",), ("ART", "ARTIE")),
-    (("BARBARA",), ("BARB", "BARBIE")),
-    (("BEATRICE",), ("BEA", "TRIXIE")),
-    (("BENJAMIN",), ("BEN", "BENJI", "BENNY")),
-    (("BERNARD",), ("BERNIE",)),
-    (("BRADLEY",), ("BRAD",)),
-    (("CALVIN",), ("CAL",)),
-    (("CAMERON",), ("CAM",)),
-    (("CARMICHAEL",), ("MIKE",)),
-    (("CAROLINE", "CAROLYN"), ("CAROL", "CARRIE")),
-    (("CATHERINE", "KATHERINE", "KATHRYN"), ("CATHY", "KATE", "KATIE", "KATHY")),
-    (("CHARLES",), ("CHARLIE", "CHUCK")),
-    (("CHARLOTTE",), ("CHARLIE", "LOTTIE")),
-    (("CHESTER",), ("CHET",)),
-    (("CHRISTINA", "CHRISTINE"), ("CHRIS", "CHRISTY", "TINA")),
-    (("CHRISTOPHER",), ("CHRIS", "TOPHER")),
-    (("CLIFFORD",), ("CLIFF",)),
-    (("CLINTON",), ("CLINT",)),
-    (("CURTIS",), ("CURT",)),
-    (("CYNTHIA",), ("CINDY",)),
-    (("DANIEL",), ("DAN", "DANNY")),
-    (("DAVID",), ("DAVE", "DAVEY")),
-    (("DEBORAH", "DEBRA"), ("DEB", "DEBBIE", "DEBBY")),
-    (("DENNIS",), ("DENNY",)),
-    (("DONALD",), ("DON", "DONNIE", "DONNY")),
-    (("DOROTHY",), ("DOT", "DOTTIE")),
-    (("DOUGLAS",), ("DOUG",)),
-    (("DWIGHT",), ("IKE",)),
-    (("EDWARD",), ("ED", "EDDIE", "EDDY", "NED", "TED", "TEDDY")),
-    (("ELEANOR",), ("ELLIE", "NELL", "NELLIE")),
-    (("ELIZABETH",), ("BETH", "BETSY", "BETTY", "ELIZA", "LIZ", "LIZZIE")),
-    (("EMILY",), ("EM", "EMMY")),
-    (("ERNEST",), ("ERNIE",)),
-    (("EUGENE",), ("GENE",)),
-    (("EVELYN",), ("EVIE",)),
-    (("FRANCES",), ("FRAN", "FRANNIE")),
-    (("FRANCIS",), ("FRAN", "FRANK", "FRANKIE")),
-    (("FRANKLIN",), ("FRANK", "FRANKIE")),
-    (("FREDERICK",), ("FRED", "FREDDIE", "FREDDY")),
-    (("GABRIEL",), ("GABE",)),
-    (("GEOFFREY", "JEFFREY"), ("GEOFF", "JEFF")),
-    (("GERALD",), ("GERRY", "JERRY")),
-    (("GILBERT",), ("GIL",)),
-    (("GREGORY",), ("GREG",)),
-    (("GWENDOLYN",), ("GWEN",)),
-    (("HAROLD",), ("HAL", "HARRY")),
-    (("HENRY",), ("HANK", "HARRY")),
-    (("HERBERT",), ("HERB", "HERBIE")),
-    (("HOWARD",), ("HOWIE",)),
-    (("JACOB",), ("JAKE",)),
-    (("JACQUELINE",), ("JACKIE",)),
-    (("JAMES",), ("JAMIE", "JIM", "JIMMIE", "JIMMY")),
-    (("JEFFERSON",), ("JEFF",)),
-    (("JENNIFER",), ("JEN", "JENNA", "JENNI", "JENNY")),
-    (("JEREMY",), ("JERRY",)),
-    (("JESSICA",), ("JESS", "JESSIE")),
-    (("JOHN",), ("JACK", "JOHNNY")),
-    (("JONATHAN",), ("JON", "JONNY")),
-    (("JOSEPH",), ("JOE", "JOEY")),
-    (("JOSEPHINE",), ("JO", "JOSIE")),
-    (("JOSHUA",), ("JOSH",)),
-    (("JUDITH",), ("JUDY",)),
-    (("KATHLEEN",), ("KATE", "KATHY", "KATIE")),
-    (("KENNETH",), ("KEN", "KENNY")),
-    (("KIMBERLY",), ("KIM", "KIMMY")),
-    (("LAWRENCE", "LAURENCE"), ("LARRY",)),
-    (("LEONARD",), ("LEN", "LENNY", "LEO")),
-    (("LILLIAN",), ("LILY", "LIL")),
-    (("LOUIS",), ("LOU", "LOUIE")),
-    (("MADELINE", "MADELEINE"), ("MADDIE", "MADDY")),
-    (("MARGARET",), ("MAGGIE", "MARGE", "MARGIE", "MEG", "PEG", "PEGGY")),
-    (("MARTIN",), ("MARTY",)),
-    (("MATTHEW", "MATHEW"), ("MATT", "MATTY")),
-    (("MELISSA",), ("MEL", "MISSY")),
-    (("MICHAEL",), ("MICK", "MICKEY", "MIKE", "MIKEY")),
-    (("MICHELLE",), ("SHELLY",)),
-    (("NATHAN", "NATHANIEL"), ("NATE",)),
-    (("NICHOLAS", "NICOLAS"), ("NICK", "NICKY")),
-    (("OLIVER",), ("OLLIE",)),
-    (("PAMELA",), ("PAM",)),
-    (("PATRICIA",), ("PAT", "PATTY", "TRISH", "TRISHA")),
-    (("PATRICK",), ("PADDY", "PAT")),
-    (("PETER",), ("PETE",)),
-    (("PHILIP", "PHILLIP"), ("PHIL",)),
-    (("RAYMOND",), ("RAY",)),
-    (("REBECCA",), ("BECCA", "BECKY")),
-    (("RICHARD",), ("DICK", "RICH", "RICHIE", "RICK", "RICKY")),
-    (("ROBERT",), ("BOB", "BOBBY", "ROB", "ROBBIE", "ROBBY")),
-    (("RONALD",), ("RON", "RONNIE", "RONNY")),
-    (("RUDOLPH",), ("RUDY",)),
-    (("RUSSELL",), ("RUSS",)),
-    (("SAMANTHA",), ("SAM", "SAMMY")),
-    (("SAMUEL",), ("SAM", "SAMMY")),
-    (("SANDRA",), ("SANDY",)),
-    (("SARAH",), ("SADIE", "SALLY")),
-    (("STANLEY",), ("STAN",)),
-    (("STEPHANIE",), ("STEPH",)),
-    (("STEVEN", "STEPHEN", "STEVAN"), ("STEVE", "STEVIE")),
-    (("SUSAN", "SUZANNE"), ("SUE", "SUSIE", "SUZY")),
-    (("TERESA", "THERESA"), ("TERRY", "TESS", "TESSA")),
-    (("THADDEUS",), ("THAD",)),
-    (("THEODORE",), ("TED", "TEDDY", "THEO")),
-    (("THOMAS",), ("TOM", "TOMMY")),
-    (("TIMOTHY",), ("TIM", "TIMMY")),
-    (("VALERIE",), ("VAL",)),
-    (("VERNON",), ("VERN",)),
-    (("VICTORIA",), ("TORI", "VICKI", "VICKY")),
-    (("VINCENT",), ("VINCE", "VINNIE", "VINNY")),
-    (("VIRGINIA",), ("GINNY",)),
-    (("WALTER",), ("WALT", "WALLY")),
-    (("WESLEY",), ("WES",)),
-    (("WILLIAM",), ("BILL", "BILLY", "WILL", "WILLIE", "WILLY")),
-    (("ZACHARY",), ("ZACH", "ZACK")),
-)
-
-_SPANISH_ENTRIES: tuple[_Entry, ...] = (
-    (("AGUSTIN",), ("AGUS",)),
-    (("ALBERTO",), ("BETO",)),
-    (("ALEJANDRA",), ("ALE",)),
-    (("ALEJANDRO",), ("ALE", "ALEX", "JANDRO")),
-    (("ALFONSO",), ("PONCHO",)),
-    (("ALICIA",), ("LICHA",)),
-    (("ANTONIA",), ("TONI",)),
-    (("ANTONIO",), ("TONI", "TONO")),
-    (("ARTURO",), ("TURO",)),
-    (("BEATRIZ",), ("BEA",)),
-    (("CARLOS",), ("CARLITOS", "CHARLY")),
-    (("CARMEN",), ("CARMELA", "MENCHU")),
-    (("CAROLINA",), ("CARO",)),
-    (("CATALINA",), ("CATA",)),
-    (("CONCEPCION",), ("CONCHA", "CONCHITA")),
-    (("CONSUELO",), ("CHELO",)),
-    (("CRISTIAN", "CRISTOBAL"), ("CRIS",)),
-    (("CRISTINA",), ("CRIS",)),
-    (("DANIELA",), ("DANY",)),
-    (("DOLORES",), ("LOLA", "LOLITA")),
-    (("EDUARDO",), ("EDU", "LALO")),
-    (("ENRIQUE",), ("KIKE", "QUIQUE")),
-    (("ERNESTO",), ("NETO",)),
-    (("ESTEBAN",), ("TEBAN",)),
-    (("FEDERICO",), ("FEDE",)),
-    (("FERNANDO",), ("FER", "NANDO")),
-    (("FRANCISCO",), ("CURRO", "FRAN", "KIKO", "PACO", "PANCHO")),
-    (("GABRIEL",), ("GABY",)),
-    (("GABRIELA",), ("GABY",)),
-    (("GRACIELA",), ("CHELA",)),
-    (("GREGORIO",), ("GOYO",)),
-    (("GUADALUPE",), ("LUPE", "LUPITA")),
-    (("GUILLERMO",), ("MEMO",)),
-    (("HUMBERTO",), ("BETO",)),
-    (("IGNACIO",), ("NACHO",)),
-    (("ISABEL",), ("CHABELA", "ISA")),
-    (("JAVIER",), ("JAVI",)),
-    (("JESUS",), ("CHUCHO", "CHUY", "SUSO")),
-    (("JOAQUIN",), ("QUINO",)),
-    (("JOSE",), ("CHEO", "CHEPE", "PEPE")),
-    (("LETICIA",), ("LETY",)),
-    (("LUIS",), ("LUCHO",)),
-    (("MAGDALENA",), ("MAGDA", "MALENA")),
-    (("MANUEL",), ("MANNY", "MANOLO")),
-    (("MARGARITA",), ("MAGO",)),
-    (("MERCEDES",), ("MECHE", "MERCHE")),
-    (("MIGUEL",), ("MIGUE",)),
-    (("MONICA",), ("MONI",)),
-    (("NICOLAS",), ("NICO",)),
-    (("NORBERTO",), ("BETO",)),
-    (("PATRICIA",), ("PATY",)),
-    (("PILAR",), ("PILI",)),
-    (("RAFAEL",), ("RAFA",)),
-    (("RAMON",), ("MONCHO",)),
-    (("REFUGIO",), ("CUCO",)),
-    (("ROBERTO",), ("BETO",)),
-    (("RODOLFO",), ("FITO",)),
-    (("ROSARIO",), ("CHARO", "CHAYO")),
-    (("SALVADOR",), ("CHAVA",)),
-    (("SANTIAGO",), ("SANTI",)),
-    (("SEBASTIAN",), ("SEBAS",)),
-    (("SERGIO",), ("CHECO",)),
-    (("SOLEDAD",), ("CHOLE", "SOLE")),
-    (("TERESA",), ("TERE",)),
-    (("VERONICA",), ("VERO",)),
-    (("VICENTE",), ("CHENTE",)),
-)
-
-_LANGUAGE_ENTRIES: Mapping[str, tuple[_Entry, ...]] = {
-    "en": _ENGLISH_ENTRIES,
-    "es": _SPANISH_ENTRIES,
-}
+_RE_MAPPING_SEP = re.compile(r"\s+-\s*")
+_SUPPORTED_LANGUAGES = frozenset({"en", "es"})
 
 
 def _norm_token(value: str) -> str:
@@ -256,7 +39,7 @@ class HypocorismTable:
     def from_pairs(
         cls,
         entries: Iterable[tuple[Iterable[str], Iterable[str]]],
-    ) -> HypocorismTable:
+    ) -> Self:
         """Build a normalized bidirectional table from ``(canonicals, nicknames)``."""
         c2n: dict[str, set[str]] = defaultdict(set)
         n2c: dict[str, set[str]] = defaultdict(set)
@@ -268,8 +51,12 @@ class HypocorismTable:
                     c2n[can].add(nick)
                     n2c[nick].add(can)
         return cls(
-            canonical_to_nicknames={k: tuple(sorted(v)) for k, v in c2n.items()},
-            nickname_to_canonicals={k: tuple(sorted(v)) for k, v in n2c.items()},
+            canonical_to_nicknames=MappingProxyType(
+                {k: tuple(sorted(v)) for k, v in c2n.items()}
+            ),
+            nickname_to_canonicals=MappingProxyType(
+                {k: tuple(sorted(v)) for k, v in n2c.items()}
+            ),
         )
 
     def nicknames_for(self, first_name: str) -> tuple[str, ...]:
@@ -296,25 +83,101 @@ class HypocorismTable:
         return normalized
 
 
-ENGLISH_HYPOCORISMS = HypocorismTable.from_pairs(_ENGLISH_ENTRIES)
-SPANISH_HYPOCORISMS = HypocorismTable.from_pairs(_SPANISH_ENTRIES)
-DEFAULT_HYPOCORISMS = HypocorismTable.from_pairs((*_ENGLISH_ENTRIES, *_SPANISH_ENTRIES))
+def _parse_bool(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value or "").strip().lower() == "true"
+
+
+def _load_hypocorisms_rows(
+    rows: Iterable[Mapping[str, Any]],
+    *,
+    dedup_only: bool = False,
+    include_archaic: bool = False,
+    allowed_langs: set[str] | None = None,
+) -> HypocorismTable:
+    raw_edges: list[tuple[str, str, bool]] = []
+    for row in rows:
+        lang = str(row.get("lang") or "").strip().lower()
+        if allowed_langs is not None and lang not in allowed_langs:
+            continue
+        is_archaic = _parse_bool(row.get("is_archaic"))
+        dedup_safe = _parse_bool(row.get("dedup_safe"))
+        if is_archaic and not include_archaic:
+            continue
+        can = _norm_token(str(row.get("canonical_key") or row.get("canonical") or ""))
+        var = _norm_token(str(row.get("variant_key") or row.get("variant") or ""))
+        if can and var:
+            raw_edges.append((can, var, dedup_safe))
+
+    if dedup_only:
+        canonicals_by_var: dict[str, set[str]] = defaultdict(set)
+        unsafe_vars: set[str] = set()
+        for can, var, dedup_safe in raw_edges:
+            canonicals_by_var[var].add(can)
+            if not dedup_safe:
+                unsafe_vars.add(var)
+        entries = [
+            ([can], [var])
+            for can, var, _ in raw_edges
+            if var not in unsafe_vars and len(canonicals_by_var[var]) == 1
+        ]
+    else:
+        entries = [([can], [var]) for can, var, _ in raw_edges]
+
+    return HypocorismTable.from_pairs(entries)
+
+
+@lru_cache(maxsize=8)
+def _load_packaged_table(
+    langs: tuple[str, ...],
+    dedup_only: bool,
+    include_archaic: bool,
+) -> HypocorismTable:
+    data_file = resources.files("clean_names.data").joinpath("hypocorisms.json")
+    rows: list[dict[str, Any]] = json.loads(data_file.read_text(encoding="utf-8"))
+    return _load_hypocorisms_rows(
+        rows,
+        dedup_only=dedup_only,
+        include_archaic=include_archaic,
+        allowed_langs=set(langs),
+    )
 
 
 def get_hypocorism_table(
     languages: Sequence[str] = ("en", "es"),
+    *,
+    dedup_only: bool = False,
+    include_archaic: bool = False,
 ) -> HypocorismTable:
-    """Build a HypocorismTable for the requested language codes (``'en'``, ``'es'``)."""
-    entries: list[_Entry] = []
+    """Load the packaged hypocorism table for the requested language codes.
+
+    Args:
+        languages: Language codes to include (supported: ``"en"``, ``"es"``).
+        dedup_only: If ``True``, keep only unambiguous ``dedup_safe=true`` rows.
+        include_archaic: If ``True``, include rows marked ``is_archaic=true``.
+
+    Returns:
+        Cached ``HypocorismTable`` loaded lazily from
+        ``clean_names/data/hypocorisms.json``.
+
+    Raises:
+        ValueError: If an unsupported language code is requested.
+    """
+    normalized: list[str] = []
     for lang in languages:
         key = lang.strip().lower()
-        if key not in _LANGUAGE_ENTRIES:
-            supported = ", ".join(sorted(_LANGUAGE_ENTRIES))
+        if key not in _SUPPORTED_LANGUAGES:
+            supported = ", ".join(sorted(_SUPPORTED_LANGUAGES))
             raise ValueError(
                 f"Unsupported hypocorism language {lang!r}. Supported: {supported}"
             )
-        entries.extend(_LANGUAGE_ENTRIES[key])
-    return HypocorismTable.from_pairs(entries)
+        normalized.append(key)
+    return _load_packaged_table(
+        tuple(sorted(set(normalized))),
+        dedup_only=dedup_only,
+        include_archaic=include_archaic,
+    )
 
 
 def load_hypocorisms_csv(
@@ -324,7 +187,7 @@ def load_hypocorisms_csv(
     include_archaic: bool = False,
     languages: Sequence[str] | None = None,
 ) -> HypocorismTable:
-    """Load the 14-column CSV produced by ``scripts/build_hypocorisms.py``.
+    """Load a hypocorism CSV produced by ``scripts/build_hypocorisms.py``.
 
     Args:
         path: Path to the pipeline-generated CSV.
@@ -339,24 +202,13 @@ def load_hypocorisms_csv(
     allowed_langs = (
         {lang.strip().lower() for lang in languages} if languages is not None else None
     )
-    entries: list[tuple[list[str], list[str]]] = []
     with Path(path).open(encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            lang = (row.get("lang") or "").strip().lower()
-            if allowed_langs is not None and lang not in allowed_langs:
-                continue
-            is_archaic = (row.get("is_archaic") or "").strip().lower() == "true"
-            dedup_safe = (row.get("dedup_safe") or "").strip().lower() == "true"
-            if is_archaic and not include_archaic:
-                continue
-            if dedup_only and not dedup_safe:
-                continue
-            can = (row.get("canonical_key") or row.get("canonical") or "").strip()
-            var = (row.get("variant_key") or row.get("variant") or "").strip()
-            if can and var:
-                entries.append(([can], [var]))
-    return HypocorismTable.from_pairs(entries)
+        return _load_hypocorisms_rows(
+            csv.DictReader(f),
+            dedup_only=dedup_only,
+            include_archaic=include_archaic,
+            allowed_langs=allowed_langs,
+        )
 
 
 def load_hypocorism_table(path: str | Path) -> HypocorismTable:
@@ -383,25 +235,28 @@ def load_hypocorism_table(path: str | Path) -> HypocorismTable:
 def get_nicknames(
     first_name: str,
     *,
-    table: HypocorismTable = DEFAULT_HYPOCORISMS,
+    table: HypocorismTable | None = None,
 ) -> tuple[str, ...]:
     """Return known nicknames for a canonical first name."""
-    return table.nicknames_for(first_name)
+    active = table if table is not None else get_hypocorism_table()
+    return active.nicknames_for(first_name)
 
 
 def canonical_names(
     nickname: str,
     *,
-    table: HypocorismTable = DEFAULT_HYPOCORISMS,
+    table: HypocorismTable | None = None,
 ) -> tuple[str, ...]:
     """Return all canonical first names associated with a nickname."""
-    return table.canonicals_for(nickname)
+    active = table if table is not None else get_hypocorism_table()
+    return active.canonicals_for(nickname)
 
 
 def canonicalize_first_name(
     first_name: str,
     *,
-    table: HypocorismTable = DEFAULT_HYPOCORISMS,
+    table: HypocorismTable | None = None,
 ) -> str:
     """Canonicalize an unambiguous nickname (e.g. ``'Bob'`` -> ``'ROBERT'``)."""
-    return table.canonicalize(first_name)
+    active = table if table is not None else get_hypocorism_table()
+    return active.canonicalize(first_name)

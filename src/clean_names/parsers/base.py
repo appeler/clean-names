@@ -1,7 +1,5 @@
 """Parser backend protocol and shared post-parse normalization helpers."""
 
-from __future__ import annotations
-
 import re
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable

@@ -1,7 +1,5 @@
 """Pre-parse name hygiene, Census normalization, and hybrid surname splitting."""
 
-from __future__ import annotations
-
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -21,6 +19,9 @@ _CHAR_TRANSLATION = str.maketrans(
         "\u201c": '"',
         "\u201d": '"',
         "\u201e": '"',
+        "\u2010": "-",
+        "\u2011": "-",
+        "\u2012": "-",
         "\u2013": "-",
         "\u2014": "-",
         "\u2015": "-",
@@ -40,10 +41,6 @@ _RE_APOS_PREFIX_SPACE = re.compile(r"\b([A-Za-z])'\s+([A-Za-z])")
 _RE_COMMA_NO_SPACE = re.compile(r",(?=\S)")
 _RE_MULTI_SPACE = re.compile(r"\s+")
 _RE_NON_ALNUM = re.compile(r"[^A-Z0-9]")
-# Split joint names on '&' or '/' while avoiding "c/o" and "N/A".
-_RE_JOINT_SPLIT = re.compile(
-    r"\s*(?:&|(?<!\bc)(?<!\bn)/(?!o\b)(?!a\b))\s*", flags=re.IGNORECASE
-)
 
 PLACEHOLDER_STRINGS = frozenset(
     {
@@ -80,9 +77,12 @@ PLACEHOLDER_STRINGS = frozenset(
 # committees, estates, trusts). General org-vs-person disambiguation (e.g.
 # "Apple" vs "Apple Martin") is an NER problem and intentionally out of scope.
 _RE_ORG_MARKER = re.compile(
-    r"(?:\b(?:LLC|L\.L\.C\.|INC|INC\.|CORP|CORP\.|CORPORATION|LLP|L\.L\.P\.|"
-    r"LP|LTD|LTD\.|PLLC|P\.C\.|PAC|COMMITTEE|FOUNDATION|ASSOCIATION|"
-    r"COALITION|ENTERPRISES|HOLDINGS|PARTNERS|TRUST|FUND|UNION|COMPANY)\b"
+    r"(?:\b(?:LLC|INC|CORP|CORPORATION|LLP|LP|LTD|PLLC|PAC|COMMITTEE|"
+    r"FOUNDATION|ASSOCIATION|COALITION|ENTERPRISES|HOLDINGS|PARTNERS|"
+    r"TRUST|FUND|COMPANY)\b"
+    r"|\b(?:L\.L\.C\.|L\.L\.P\.|INC\.|CORP\.|LTD\.|P\.C\.)(?=$|[\s,;)\]])"
+    r"|\b(?:CREDIT|LABOR|TRADE|WORKERS|TEACHERS|STUDENT|FEDERAL)\s+UNION\b"
+    r"|\bUNION\s+OF\b"
     r"|\b(?:FRIENDS OF|ESTATE OF|COMMITTEE TO|CITIZENS FOR|AMERICANS FOR|"
     r"PEOPLE FOR|VOTERS FOR|C/O)\b"
     r"|\bFOR\s+(?:CONGRESS|SENATE|PRESIDENT|GOVERNOR|MAYOR|ASSEMBLY|HOUSE)\b)",
@@ -281,8 +281,60 @@ def _looks_like_given_only(part: str) -> bool:
     return False
 
 
+def _split_top_level_joint(text: str) -> list[str]:
+    """Split on '&' or '/' only outside parentheses, brackets, and quotes."""
+    parts: list[str] = []
+    start = 0
+    paren_depth = 0
+    bracket_depth = 0
+    in_double = False
+    in_single = False
+    n = len(text)
+
+    for i, ch in enumerate(text):
+        if ch == '"' and not in_single:
+            in_double = not in_double
+        elif ch == "'" and not in_double:
+            prev_word = i > 0 and text[i - 1].isalnum()
+            next_word = i + 1 < n and text[i + 1].isalnum()
+            if not (prev_word and next_word):
+                in_single = not in_single
+        elif not in_double and not in_single:
+            if ch == "(":
+                paren_depth += 1
+            elif ch == ")" and paren_depth > 0:
+                paren_depth -= 1
+            elif ch == "[":
+                bracket_depth += 1
+            elif ch == "]" and bracket_depth > 0:
+                bracket_depth -= 1
+            elif paren_depth == 0 and bracket_depth == 0 and ch in {"&", "/"}:
+                if ch == "/":
+                    # Skip "c/o" and "N/A".
+                    before = text[:i].rstrip().lower()
+                    after = text[i + 1 :].lstrip().lower()
+                    is_co_or_na = (before.endswith("c") and after.startswith("o")) or (
+                        before.endswith("n") and after.startswith("a")
+                    )
+                    if (
+                        is_co_or_na
+                        and (len(before) == 1 or not before[-2].isalnum())
+                        and (len(after) == 1 or not after[1].isalnum())
+                    ):
+                        continue
+                piece = text[start:i].strip()
+                if piece:
+                    parts.append(piece)
+                start = i + 1
+
+    tail = text[start:].strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
 def _split_joint(text: str) -> list[str]:
-    parts = [p.strip() for p in _RE_JOINT_SPLIT.split(text) if p.strip()]
+    parts = _split_top_level_joint(text)
     if len(parts) <= 1:
         return [text]
 
@@ -291,7 +343,8 @@ def _split_joint(text: str) -> list[str]:
         return [text]
 
     # Propagate shared surname for "Smith, John & Jane" and
-    # "Smith, John A. & Jane B.", without overwriting "Smith, John & Jane Doe".
+    # "Smith, John A. & Jane B.", without overwriting "Smith, John & Jane Doe"
+    # or turning placeholders ("Smith, Jane & UNKNOWN") into surname-only rows.
     first_part = parts[0]
     if "," in first_part:
         shared_last, _ = first_part.split(",", 1)
@@ -299,7 +352,12 @@ def _split_joint(text: str) -> list[str]:
         if shared_last:
             propagated = [first_part]
             for part in parts[1:]:
-                if "," not in part and _looks_like_given_only(part):
+                stripped_part, _ = _extract_matches(_RE_PARENS, part)
+                stripped_part, _ = _extract_matches(_RE_BRACKETS, stripped_part)
+                stripped_part = stripped_part.strip()
+                if is_placeholder(stripped_part):
+                    continue
+                if "," not in stripped_part and _looks_like_given_only(stripped_part):
                     propagated.append(f"{shared_last}, {part}")
                 else:
                     propagated.append(part)
@@ -335,13 +393,9 @@ def normalize_raw_name(
     if is_placeholder(normalized):
         return [HygieneResult(raw=raw, cleaned="", is_placeholder=True)]
 
-    # Extract outer parenthetical/bracket annotations BEFORE joint-name
-    # splitting so "(D/CA)" or "(A & B)" is never split across two people.
-    stripped, outer_paren = _extract_matches(_RE_PARENS, normalized)
-    stripped, outer_bracket = _extract_matches(_RE_BRACKETS, stripped)
-    outer_annotations = [*outer_paren, *outer_bracket]
-
-    slices = _split_joint(stripped) if split_joint else [stripped]
+    # Do not split organizations containing '&' (e.g. "Smith & Sons LLC").
+    should_split = split_joint and not is_organization(normalized)
+    slices = _split_joint(normalized) if should_split else [normalized]
     results: list[HygieneResult] = []
 
     for piece in slices:
@@ -350,7 +404,7 @@ def normalize_raw_name(
         text, dq_nicks = _extract_matches(_RE_DOUBLE_QUOTED, text)
         text, sq_nicks = _extract_matches(_RE_SINGLE_QUOTED, text)
 
-        annotations = [*outer_annotations, *paren_annots, *bracket_annots]
+        annotations = [*paren_annots, *bracket_annots]
         nicknames = [*dq_nicks, *sq_nicks]
 
         text = _RE_APOS_PREFIX_SPACE.sub(r"\1'\2", text)

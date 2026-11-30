@@ -1,8 +1,7 @@
 """Optional ML parser backend wrapping appeler/parsernaam."""
 
-from __future__ import annotations
-
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from math import isfinite
 from typing import Any
 
@@ -79,28 +78,33 @@ class ParsernaamBackend:
             return self.fallback.parse_one(hygiene)
 
         if label == "first":
-            first, middle, last = tokens[0], "", ""
-        elif label == "last":
-            first, middle, last = "", "", " ".join(tokens)
-        elif label == "first_last" and len(tokens) >= 2:
-            first = tokens[0]
-            middle = " ".join(tokens[1:-1]) if len(tokens) > 2 else ""
-            last = tokens[-1]
-        elif label == "last_first" and len(tokens) >= 2:
-            last = tokens[0]
-            first = tokens[1]
-            middle = " ".join(tokens[2:]) if len(tokens) > 2 else ""
-        else:
+            if len(tokens) == 1:
+                return build_cleaned_name(
+                    first=tokens[0],
+                    middle="",
+                    last="",
+                    hygiene=hygiene,
+                    parser_used=self.name,
+                    model_score=score,
+                )
             return self.fallback.parse_one(hygiene)
-
-        return build_cleaned_name(
-            first=first,
-            middle=middle,
-            last=last,
-            hygiene=hygiene,
-            parser_used=self.name,
-            model_score=score,
-        )
+        if label == "last":
+            return build_cleaned_name(
+                first="",
+                middle="",
+                last=" ".join(tokens),
+                hygiene=hygiene,
+                parser_used=self.name,
+                model_score=score,
+            )
+        if label == "first_last" and len(tokens) >= 2:
+            parsed = self.fallback.parse_one(hygiene)
+            return replace(parsed, parser_used=self.name, model_score=score)
+        if label == "last_first" and len(tokens) >= 2:
+            reordered = replace(hygiene, cleaned=f"{tokens[0]}, {' '.join(tokens[1:])}")
+            parsed = self.fallback.parse_one(reordered)
+            return replace(parsed, parser_used=self.name, model_score=score)
+        return self.fallback.parse_one(hygiene)
 
     def parse_one(self, hygiene: HygieneResult) -> CleanedName:
         """Parse a single normalized name using parsernaam with fallback."""

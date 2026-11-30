@@ -1,12 +1,10 @@
 """Command-line interface for clean-names."""
 
-from __future__ import annotations
-
 import argparse
 from collections.abc import Sequence
 
 from clean_names import __version__
-from clean_names.core import process_name_list
+from clean_names.core import clean_csv
 
 DEFAULT_OUTPUT = "cleaned_names.csv"
 
@@ -69,7 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point."""
     args = build_parser().parse_args(argv)
-    process_name_list(
+    clean_csv(
         infile=args.infile,
         outfile=args.outfile,
         col=args.column,

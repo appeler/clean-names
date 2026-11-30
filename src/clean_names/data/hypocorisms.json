@@ -1,0 +1,2641 @@
+[
+  {
+    "lang": "en",
+    "canonical": "ABIGAIL",
+    "variant": "ABBIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ABIGAIL",
+    "variant": "ABBY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ABRAHAM",
+    "variant": "ABE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ALBERT",
+    "variant": "AL",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ALBERT",
+    "variant": "BERT",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ALEXANDER",
+    "variant": "AL",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ALEXANDER",
+    "variant": "ALEX",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ALEXANDER",
+    "variant": "XANDER",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ALEXANDRA",
+    "variant": "ALEX",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ALEXANDRA",
+    "variant": "LEXI",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ALEXANDRA",
+    "variant": "LEXIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ALFRED",
+    "variant": "AL",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ALFRED",
+    "variant": "FRED",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ALISON",
+    "variant": "ALLIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ALISON",
+    "variant": "ALLY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ALLISON",
+    "variant": "ALLIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ALLISON",
+    "variant": "ALLY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "AMANDA",
+    "variant": "MANDY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ANDREW",
+    "variant": "ANDY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ANDREW",
+    "variant": "DREW",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ANGELA",
+    "variant": "ANGIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ANTHONY",
+    "variant": "TONY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ARTHUR",
+    "variant": "ART",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ARTHUR",
+    "variant": "ARTIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "BARBARA",
+    "variant": "BARB",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "BARBARA",
+    "variant": "BARBIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "BEATRICE",
+    "variant": "BEA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "BEATRICE",
+    "variant": "TRIXIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "BENJAMIN",
+    "variant": "BEN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "BENJAMIN",
+    "variant": "BENJI",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "BENJAMIN",
+    "variant": "BENNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "BERNARD",
+    "variant": "BERNIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "BRADLEY",
+    "variant": "BRAD",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CALVIN",
+    "variant": "CAL",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CAMERON",
+    "variant": "CAM",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CARMICHAEL",
+    "variant": "MIKE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CAROLINE",
+    "variant": "CAROL",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CAROLINE",
+    "variant": "CARRIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CAROLYN",
+    "variant": "CAROL",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CAROLYN",
+    "variant": "CARRIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CATHERINE",
+    "variant": "CATHY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CATHERINE",
+    "variant": "KATE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CATHERINE",
+    "variant": "KATHY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CATHERINE",
+    "variant": "KATIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHARLES",
+    "variant": "CHARLIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHARLES",
+    "variant": "CHUCK",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CHARLOTTE",
+    "variant": "CHARLIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHARLOTTE",
+    "variant": "LOTTIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CHESTER",
+    "variant": "CHET",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CHRISTINA",
+    "variant": "CHRIS",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHRISTINA",
+    "variant": "CHRISTY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHRISTINA",
+    "variant": "TINA",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHRISTINE",
+    "variant": "CHRIS",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHRISTINE",
+    "variant": "CHRISTY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHRISTINE",
+    "variant": "TINA",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHRISTOPHER",
+    "variant": "CHRIS",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "CHRISTOPHER",
+    "variant": "TOPHER",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CLIFFORD",
+    "variant": "CLIFF",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CLINTON",
+    "variant": "CLINT",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CURTIS",
+    "variant": "CURT",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "CYNTHIA",
+    "variant": "CINDY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DANIEL",
+    "variant": "DAN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DANIEL",
+    "variant": "DANNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DAVID",
+    "variant": "DAVE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DAVID",
+    "variant": "DAVEY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DEBORAH",
+    "variant": "DEB",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "DEBORAH",
+    "variant": "DEBBIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "DEBORAH",
+    "variant": "DEBBY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "DEBRA",
+    "variant": "DEB",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "DEBRA",
+    "variant": "DEBBIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "DEBRA",
+    "variant": "DEBBY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "DENNIS",
+    "variant": "DENNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DONALD",
+    "variant": "DON",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DONALD",
+    "variant": "DONNIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DONALD",
+    "variant": "DONNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DOROTHY",
+    "variant": "DOT",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DOROTHY",
+    "variant": "DOTTIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DOUGLAS",
+    "variant": "DOUG",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "DWIGHT",
+    "variant": "IKE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "EDWARD",
+    "variant": "ED",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "EDWARD",
+    "variant": "EDDIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "EDWARD",
+    "variant": "EDDY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "EDWARD",
+    "variant": "NED",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "EDWARD",
+    "variant": "TED",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "EDWARD",
+    "variant": "TEDDY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "ELEANOR",
+    "variant": "ELLIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ELEANOR",
+    "variant": "NELL",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ELEANOR",
+    "variant": "NELLIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ELIZABETH",
+    "variant": "BETH",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ELIZABETH",
+    "variant": "BETSY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ELIZABETH",
+    "variant": "BETTY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ELIZABETH",
+    "variant": "ELIZA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ELIZABETH",
+    "variant": "LIZ",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ELIZABETH",
+    "variant": "LIZZIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "EMILY",
+    "variant": "EM",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "EMILY",
+    "variant": "EMMY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ERNEST",
+    "variant": "ERNIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "EUGENE",
+    "variant": "GENE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "EVELYN",
+    "variant": "EVIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "FRANCES",
+    "variant": "FRAN",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "FRANCES",
+    "variant": "FRANNIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "FRANCIS",
+    "variant": "FRAN",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "FRANCIS",
+    "variant": "FRANK",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "FRANCIS",
+    "variant": "FRANKIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "FRANKLIN",
+    "variant": "FRANK",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "FRANKLIN",
+    "variant": "FRANKIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "FREDERICK",
+    "variant": "FRED",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "FREDERICK",
+    "variant": "FREDDIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "FREDERICK",
+    "variant": "FREDDY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "GABRIEL",
+    "variant": "GABE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "GEOFFREY",
+    "variant": "GEOFF",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "GEOFFREY",
+    "variant": "JEFF",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "GERALD",
+    "variant": "GERRY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "GERALD",
+    "variant": "JERRY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "GILBERT",
+    "variant": "GIL",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "GREGORY",
+    "variant": "GREG",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "GWENDOLYN",
+    "variant": "GWEN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "HAROLD",
+    "variant": "HAL",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "HAROLD",
+    "variant": "HARRY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "HENRY",
+    "variant": "HANK",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "HENRY",
+    "variant": "HARRY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "HERBERT",
+    "variant": "HERB",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "HERBERT",
+    "variant": "HERBIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "HOWARD",
+    "variant": "HOWIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JACOB",
+    "variant": "JAKE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JACQUELINE",
+    "variant": "JACKIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JAMES",
+    "variant": "JAMIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JAMES",
+    "variant": "JIM",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JAMES",
+    "variant": "JIMMIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JAMES",
+    "variant": "JIMMY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JEFFERSON",
+    "variant": "JEFF",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "JEFFREY",
+    "variant": "GEOFF",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "JEFFREY",
+    "variant": "JEFF",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "JENNIFER",
+    "variant": "JEN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JENNIFER",
+    "variant": "JENNA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JENNIFER",
+    "variant": "JENNI",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JENNIFER",
+    "variant": "JENNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JEREMY",
+    "variant": "JERRY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "JESSICA",
+    "variant": "JESS",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JESSICA",
+    "variant": "JESSIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JOHN",
+    "variant": "JACK",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JOHN",
+    "variant": "JOHNNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JONATHAN",
+    "variant": "JON",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JONATHAN",
+    "variant": "JONNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JOSEPH",
+    "variant": "JOE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JOSEPH",
+    "variant": "JOEY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JOSEPHINE",
+    "variant": "JO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JOSEPHINE",
+    "variant": "JOSIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JOSHUA",
+    "variant": "JOSH",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "JUDITH",
+    "variant": "JUDY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHERINE",
+    "variant": "CATHY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHERINE",
+    "variant": "KATE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHERINE",
+    "variant": "KATHY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHERINE",
+    "variant": "KATIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHLEEN",
+    "variant": "KATE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHLEEN",
+    "variant": "KATHY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHLEEN",
+    "variant": "KATIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHRYN",
+    "variant": "CATHY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHRYN",
+    "variant": "KATE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHRYN",
+    "variant": "KATHY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KATHRYN",
+    "variant": "KATIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "KENNETH",
+    "variant": "KEN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "KENNETH",
+    "variant": "KENNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "KIMBERLY",
+    "variant": "KIM",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "KIMBERLY",
+    "variant": "KIMMY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "LAURENCE",
+    "variant": "LARRY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "LAWRENCE",
+    "variant": "LARRY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "LEONARD",
+    "variant": "LEN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "LEONARD",
+    "variant": "LENNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "LEONARD",
+    "variant": "LEO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "LILLIAN",
+    "variant": "LIL",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "LILLIAN",
+    "variant": "LILY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "LOUIS",
+    "variant": "LOU",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "LOUIS",
+    "variant": "LOUIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MADELEINE",
+    "variant": "MADDIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "MADELEINE",
+    "variant": "MADDY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "MADELINE",
+    "variant": "MADDIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "MADELINE",
+    "variant": "MADDY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "MARGARET",
+    "variant": "MAGGIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MARGARET",
+    "variant": "MARGE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MARGARET",
+    "variant": "MARGIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MARGARET",
+    "variant": "MEG",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MARGARET",
+    "variant": "PEG",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MARGARET",
+    "variant": "PEGGY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MARTIN",
+    "variant": "MARTY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MATHEW",
+    "variant": "MATT",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "MATHEW",
+    "variant": "MATTY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "MATTHEW",
+    "variant": "MATT",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "MATTHEW",
+    "variant": "MATTY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "MELISSA",
+    "variant": "MEL",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MELISSA",
+    "variant": "MISSY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MICHAEL",
+    "variant": "MICK",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MICHAEL",
+    "variant": "MICKEY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MICHAEL",
+    "variant": "MIKE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "MICHAEL",
+    "variant": "MIKEY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "MICHELLE",
+    "variant": "SHELLY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "NATHAN",
+    "variant": "NATE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "NATHANIEL",
+    "variant": "NATE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "NICHOLAS",
+    "variant": "NICK",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "NICHOLAS",
+    "variant": "NICKY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "NICOLAS",
+    "variant": "NICK",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "NICOLAS",
+    "variant": "NICKY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "OLIVER",
+    "variant": "OLLIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "PAMELA",
+    "variant": "PAM",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "PATRICIA",
+    "variant": "PAT",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "PATRICIA",
+    "variant": "PATTY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "PATRICIA",
+    "variant": "TRISH",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "PATRICIA",
+    "variant": "TRISHA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "PATRICK",
+    "variant": "PADDY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "PATRICK",
+    "variant": "PAT",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "PETER",
+    "variant": "PETE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "PHILIP",
+    "variant": "PHIL",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "PHILLIP",
+    "variant": "PHIL",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "RAYMOND",
+    "variant": "RAY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "REBECCA",
+    "variant": "BECCA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "REBECCA",
+    "variant": "BECKY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RICHARD",
+    "variant": "DICK",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RICHARD",
+    "variant": "RICH",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RICHARD",
+    "variant": "RICHIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RICHARD",
+    "variant": "RICK",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RICHARD",
+    "variant": "RICKY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ROBERT",
+    "variant": "BOB",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ROBERT",
+    "variant": "BOBBY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ROBERT",
+    "variant": "ROB",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ROBERT",
+    "variant": "ROBBIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ROBERT",
+    "variant": "ROBBY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RONALD",
+    "variant": "RON",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RONALD",
+    "variant": "RONNIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RONALD",
+    "variant": "RONNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RUDOLPH",
+    "variant": "RUDY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "RUSSELL",
+    "variant": "RUSS",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "SAMANTHA",
+    "variant": "SAM",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SAMANTHA",
+    "variant": "SAMMY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SAMUEL",
+    "variant": "SAM",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SAMUEL",
+    "variant": "SAMMY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SANDRA",
+    "variant": "SANDY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "SARAH",
+    "variant": "SADIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "SARAH",
+    "variant": "SALLY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "STANLEY",
+    "variant": "STAN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "STEPHANIE",
+    "variant": "STEPH",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "STEPHEN",
+    "variant": "STEVE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "STEPHEN",
+    "variant": "STEVIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "STEVAN",
+    "variant": "STEVE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "STEVAN",
+    "variant": "STEVIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "STEVEN",
+    "variant": "STEVE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "STEVEN",
+    "variant": "STEVIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SUSAN",
+    "variant": "SUE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SUSAN",
+    "variant": "SUSIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SUSAN",
+    "variant": "SUZY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SUZANNE",
+    "variant": "SUE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SUZANNE",
+    "variant": "SUSIE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "SUZANNE",
+    "variant": "SUZY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "TERESA",
+    "variant": "TERRY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "TERESA",
+    "variant": "TESS",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "TERESA",
+    "variant": "TESSA",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "THADDEUS",
+    "variant": "THAD",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "THEODORE",
+    "variant": "TED",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "THEODORE",
+    "variant": "TEDDY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "THEODORE",
+    "variant": "THEO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "THERESA",
+    "variant": "TERRY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "THERESA",
+    "variant": "TESS",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "THERESA",
+    "variant": "TESSA",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "en",
+    "canonical": "THOMAS",
+    "variant": "TOM",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "THOMAS",
+    "variant": "TOMMY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "TIMOTHY",
+    "variant": "TIM",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "TIMOTHY",
+    "variant": "TIMMY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "VALERIE",
+    "variant": "VAL",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "VERNON",
+    "variant": "VERN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "VICTORIA",
+    "variant": "TORI",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "VICTORIA",
+    "variant": "VICKI",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "VICTORIA",
+    "variant": "VICKY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "VINCENT",
+    "variant": "VINCE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "VINCENT",
+    "variant": "VINNIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "VINCENT",
+    "variant": "VINNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "VIRGINIA",
+    "variant": "GINNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "WALTER",
+    "variant": "WALLY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "WALTER",
+    "variant": "WALT",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "WESLEY",
+    "variant": "WES",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "WILLIAM",
+    "variant": "BILL",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "WILLIAM",
+    "variant": "BILLY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "WILLIAM",
+    "variant": "WILL",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "WILLIAM",
+    "variant": "WILLIE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "WILLIAM",
+    "variant": "WILLY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ZACHARY",
+    "variant": "ZACH",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "en",
+    "canonical": "ZACHARY",
+    "variant": "ZACK",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "AGUSTIN",
+    "variant": "AGUS",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ALBERTO",
+    "variant": "BETO",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "ALEJANDRA",
+    "variant": "ALE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "ALEJANDRO",
+    "variant": "ALE",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "ALEJANDRO",
+    "variant": "ALEX",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ALEJANDRO",
+    "variant": "JANDRO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ALFONSO",
+    "variant": "PONCHO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ALICIA",
+    "variant": "LICHA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ANTONIA",
+    "variant": "TONI",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "ANTONIO",
+    "variant": "TONI",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "ANTONIO",
+    "variant": "TONO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ARTURO",
+    "variant": "TURO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "BEATRIZ",
+    "variant": "BEA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CARLOS",
+    "variant": "CARLITOS",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CARLOS",
+    "variant": "CHARLY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CARMEN",
+    "variant": "CARMELA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CARMEN",
+    "variant": "MENCHU",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CAROLINA",
+    "variant": "CARO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CATALINA",
+    "variant": "CATA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CONCEPCION",
+    "variant": "CONCHA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CONCEPCION",
+    "variant": "CONCHITA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CONSUELO",
+    "variant": "CHELO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "CRISTIAN",
+    "variant": "CRIS",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "CRISTINA",
+    "variant": "CRIS",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "CRISTOBAL",
+    "variant": "CRIS",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "DANIELA",
+    "variant": "DANY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "DOLORES",
+    "variant": "LOLA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "DOLORES",
+    "variant": "LOLITA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "EDUARDO",
+    "variant": "EDU",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "EDUARDO",
+    "variant": "LALO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ENRIQUE",
+    "variant": "KIKE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ENRIQUE",
+    "variant": "QUIQUE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ERNESTO",
+    "variant": "NETO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ESTEBAN",
+    "variant": "TEBAN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "FEDERICO",
+    "variant": "FEDE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "FERNANDO",
+    "variant": "FER",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "FERNANDO",
+    "variant": "NANDO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "FRANCISCO",
+    "variant": "CURRO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "FRANCISCO",
+    "variant": "FRAN",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "FRANCISCO",
+    "variant": "KIKO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "FRANCISCO",
+    "variant": "PACO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "FRANCISCO",
+    "variant": "PANCHO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "GABRIEL",
+    "variant": "GABY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "GABRIELA",
+    "variant": "GABY",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "GRACIELA",
+    "variant": "CHELA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "GREGORIO",
+    "variant": "GOYO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "GUADALUPE",
+    "variant": "LUPE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "GUADALUPE",
+    "variant": "LUPITA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "GUILLERMO",
+    "variant": "MEMO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "HUMBERTO",
+    "variant": "BETO",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "IGNACIO",
+    "variant": "NACHO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ISABEL",
+    "variant": "CHABELA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ISABEL",
+    "variant": "ISA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "JAVIER",
+    "variant": "JAVI",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "JESUS",
+    "variant": "CHUCHO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "JESUS",
+    "variant": "CHUY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "JESUS",
+    "variant": "SUSO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "JOAQUIN",
+    "variant": "QUINO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "JOSE",
+    "variant": "CHEO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "JOSE",
+    "variant": "CHEPE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "JOSE",
+    "variant": "PEPE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "LETICIA",
+    "variant": "LETY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "LUIS",
+    "variant": "LUCHO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "MAGDALENA",
+    "variant": "MAGDA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "MAGDALENA",
+    "variant": "MALENA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "MANUEL",
+    "variant": "MANNY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "MANUEL",
+    "variant": "MANOLO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "MARGARITA",
+    "variant": "MAGO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "MERCEDES",
+    "variant": "MECHE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "MERCEDES",
+    "variant": "MERCHE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "MIGUEL",
+    "variant": "MIGUE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "MONICA",
+    "variant": "MONI",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "NICOLAS",
+    "variant": "NICO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "NORBERTO",
+    "variant": "BETO",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "PATRICIA",
+    "variant": "PATY",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "PILAR",
+    "variant": "PILI",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "RAFAEL",
+    "variant": "RAFA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "RAMON",
+    "variant": "MONCHO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "REFUGIO",
+    "variant": "CUCO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ROBERTO",
+    "variant": "BETO",
+    "is_archaic": false,
+    "dedup_safe": false
+  },
+  {
+    "lang": "es",
+    "canonical": "RODOLFO",
+    "variant": "FITO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ROSARIO",
+    "variant": "CHARO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "ROSARIO",
+    "variant": "CHAYO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "SALVADOR",
+    "variant": "CHAVA",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "SANTIAGO",
+    "variant": "SANTI",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "SEBASTIAN",
+    "variant": "SEBAS",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "SERGIO",
+    "variant": "CHECO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "SOLEDAD",
+    "variant": "CHOLE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "SOLEDAD",
+    "variant": "SOLE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "TERESA",
+    "variant": "TERE",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "VERONICA",
+    "variant": "VERO",
+    "is_archaic": false,
+    "dedup_safe": true
+  },
+  {
+    "lang": "es",
+    "canonical": "VICENTE",
+    "variant": "CHENTE",
+    "is_archaic": false,
+    "dedup_safe": true
+  }
+]

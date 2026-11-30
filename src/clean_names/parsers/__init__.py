@@ -1,7 +1,5 @@
 """Pluggable name parser backends (rule-based, ML, LLM, and cascade)."""
 
-from __future__ import annotations
-
 from clean_names.parsers.base import ParserBackend
 from clean_names.parsers.cascade import CascadeBackend, CascadeStats, is_ambiguous
 from clean_names.parsers.llm import (

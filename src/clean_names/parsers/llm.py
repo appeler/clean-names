@@ -4,11 +4,9 @@ Delegates transport, caching, spend caps, and async batching to
 ``gojiplus/museclient`` or ``gojiplus/batchlane`` (or any custom callable).
 """
 
-from __future__ import annotations
-
 import json
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import Any, Self
 
 from clean_names.hygiene import HygieneResult
 from clean_names.models import CleanedName
@@ -77,9 +75,9 @@ def _parse_llm_payload(raw: Mapping[str, Any] | str | None) -> Mapping[str, Any]
             return None
     if not isinstance(parsed, Mapping):
         return None
-    if not all(
-        field in parsed and isinstance(parsed[field], str) for field in _REQUIRED_FIELDS
-    ):
+    if set(parsed.keys()) != set(_REQUIRED_FIELDS):
+        return None
+    if not all(isinstance(parsed[field], str) for field in _REQUIRED_FIELDS):
         return None
     if not (parsed["first"].strip() or parsed["last"].strip()):
         return None
@@ -110,7 +108,7 @@ class LLMParserBackend:
         max_completion_tokens: int = 256,
         reasoning_effort: str = "low",
         fallback: ParserBackend | None = None,
-    ) -> LLMParserBackend:
+    ) -> Self:
         """Create an LLM backend backed by ``museclient.Client``."""
 
         def _run(prompts: Sequence[str]) -> list[Mapping[str, Any] | str | None]:
@@ -120,12 +118,15 @@ class LLMParserBackend:
                     {"role": "system", "content": NAME_PARSE_SYSTEM_PROMPT},
                     {"role": "user", "content": prompt},
                 ]
-                answer = client.complete(
-                    messages,
-                    schema=NAME_PARSE_JSON_SCHEMA,
-                    max_completion_tokens=max_completion_tokens,
-                    reasoning_effort=reasoning_effort,
-                )
+                try:
+                    answer = client.complete(
+                        messages,
+                        schema=NAME_PARSE_JSON_SCHEMA,
+                        max_completion_tokens=max_completion_tokens,
+                        reasoning_effort=reasoning_effort,
+                    )
+                except Exception:
+                    answer = None
                 out.append(answer)
             return out
 
@@ -138,7 +139,7 @@ class LLMParserBackend:
         *,
         fallback: ParserBackend | None = None,
         **map_kwargs: Any,
-    ) -> LLMParserBackend:
+    ) -> Self:
         """Create an LLM backend backed by ``batchlane.map``."""
         try:
             import batchlane as bl  # type: ignore[import-not-found]
@@ -172,16 +173,26 @@ class LLMParserBackend:
         if not items:
             return []
 
-        raw_answers = list(self._complete_batch([item.cleaned for item in items]))
-        if len(raw_answers) != len(items):
-            raise ValueError(
-                f"LLM backend returned {len(raw_answers)} answers "
-                f"for {len(items)} inputs"
-            )
+        to_query_indices = [
+            i for i, item in enumerate(items) if not item.last_only and item.cleaned
+        ]
+        answers_by_index: dict[int, Mapping[str, Any] | str | None] = {}
+        if to_query_indices:
+            prompts = [items[i].cleaned for i in to_query_indices]
+            raw_answers = list(self._complete_batch(prompts))
+            if len(raw_answers) != len(prompts):
+                raise ValueError(
+                    f"LLM backend returned {len(raw_answers)} answers "
+                    f"for {len(prompts)} inputs"
+                )
+            answers_by_index = dict(zip(to_query_indices, raw_answers, strict=True))
 
         results: list[CleanedName] = []
-        for item, raw_answer in zip(items, raw_answers, strict=True):
-            payload = _parse_llm_payload(raw_answer)
+        for idx, item in enumerate(items):
+            if item.last_only:
+                results.append(self.fallback.parse_one(item))
+                continue
+            payload = _parse_llm_payload(answers_by_index.get(idx))
             if payload is None:
                 results.append(self.fallback.parse_one(item))
                 continue
