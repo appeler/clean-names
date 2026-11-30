@@ -9,7 +9,7 @@ Clean, normalize, parse, and deduplicate lists of dirty human names in CSV files
 
 1. **Pre-parse hygiene** (`normalize_raw_name`, `census_normalize`, `split_hybrid_surname`, `is_organization`): Unicode NFKC normalization, curly quote/dash cleanup, placeholder detection (`N/A`, `<UNKNOWN>`, `DO NOT USE`, `(none)`), structural non-person flagging (`LLC`, `PAC`, `Friends of ...`, `Estate of ...`), parenthetical annotation & quoted nickname extraction (without corrupting apostrophes like `O'Brien, D'Angelo`), joint-name splitting with shared-surname propagation (`Smith, John A. & Jane B.`, while keeping `Mr. & Mrs. John Smith` intact), U.S. Census surname-table normalization (Word et al. 2007 / Comenetz 2016), and particle-aware hybrid surname splitting (`Kennedy-Wall`, `Caraballo Santiago`, `De La Cruz`).
 2. **Pluggable parsing** (`NameparserBackend`, `ParsernaamBackend`, `LLMParserBackend`, `CascadeBackend`): deterministic `nameparser>=3.0` by default, optional ML via [appeler/parsernaam](https://github.com/appeler/parsernaam), optional structured LLM parsing via [gojiplus/museclient](https://github.com/gojiplus/museclient) or [gojiplus/batchlane](https://github.com/gojiplus/batchlane), and `CascadeBackend` to escalate only ambiguous rows (such as uncomma'd multi-word Hispanic surnames).
-3. **Deterministic deduplication, hypocorisms & streaming CSV I/O** (`process_name_list`, `iter_clean_csv`, `clean-names` CLI, `canonicalize_first_name`, `get_nicknames`, `load_hypocorisms_csv`).
+3. **Deterministic deduplication, hypocorisms & streaming CSV I/O** (`clean_csv`, `iter_clean_csv`, `clean-names` CLI, `get_hypocorism_table`, `canonicalize_first_name`, `get_nicknames`, `load_hypocorisms_csv`).
 
 ## Mental map: how to clean dirty name data
 
@@ -19,7 +19,7 @@ Before running a parser, walk through five questions about your column:
 2. **What irrelevant info is embedded in the string?** Parenthetical tags `(D-CA)`, `[Deceased]`, and quoted nicknames `"Johnny"` are extracted into `annotations` and `nickname` before parsing—never silently merged into `first` or `last` and never corrupting apostrophes (`O'Brien, D'Angelo`, `D' Oyen`).
 3. **How is name order encoded?**
    - **Comma-formatted (`LAST, FIRST`)**: deterministic `NameparserBackend` handles ~99.98% of US voter records at ~15k rows/s.
-   - **Uncomma'd 2-token mixed-order (`Kim Yeon`, `Nichols Richard`)**: use `ParsernaamBackend` (or `CascadeBackend` with `escalate_two_token_uncomma=True`).
+   - **Uncomma'd 2-token mixed-order (`Kim Yeon`, `Nichols Richard`)**: use `ParsernaamBackend` (or `CascadeBackend` with `should_escalate=lambda h, r: is_ambiguous(h, r, escalate_two_token_uncomma=True)`).
    - **Uncomma'd 3+ token compound surnames (`Angelica Caraballo Santiago`)**: use `CascadeBackend(escalator=LLMParserBackend.from_museclient(...))`—only the ~4% ambiguous rows escalate, and identical strings are deduplicated so you never pay twice.
 4. **What downstream key do you need?**
    - **U.S. Census / WRU lookup**: use `census_last` (`DELACRUZ`, `GARCIALOPEZ`) and fall back to `surname_parts` (`('GARCIA', 'LOPEZ')`, `('CARABALLO', 'SANTIAGO')`).

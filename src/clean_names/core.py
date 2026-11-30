@@ -2,6 +2,7 @@
 
 import csv
 from collections.abc import Iterable, Iterator
+from dataclasses import replace
 from itertools import islice
 from pathlib import Path
 
@@ -25,27 +26,47 @@ def _parse_unique(
     items: list[HygieneResult],
     backend: ParserBackend,
 ) -> list[CleanedName]:
-    """Deduplicate identical HygieneResults before calling backend.parse_batch.
+    """Deduplicate identical parse inputs before calling backend.parse_batch.
 
-    Avoids re-parsing repeated raw names (and avoids paying twice on ML/LLM
-    backends when identical strings recur in a batch).
+    Keys on ``(item.cleaned, item.last_only)`` so variants that differ only in
+    raw spacing or annotations are parsed (and billed on ML/LLM backends) once,
+    while preserving each input's own nicknames, annotations, and org flag.
     """
     if not items:
         return []
     unique_items: list[HygieneResult] = []
-    index_by_item: dict[HygieneResult, int] = {}
+    index_by_key: dict[tuple[str, bool], int] = {}
     positions: list[int] = []
 
     for item in items:
-        idx = index_by_item.get(item)
+        key = (item.cleaned, item.last_only)
+        idx = index_by_key.get(key)
         if idx is None:
             idx = len(unique_items)
-            index_by_item[item] = idx
+            index_by_key[key] = idx
             unique_items.append(item)
         positions.append(idx)
 
     unique_parsed = backend.parse_batch(unique_items)
-    return [unique_parsed[idx] for idx in positions]
+    results: list[CleanedName] = []
+    for item, idx in zip(items, positions, strict=True):
+        base = unique_parsed[idx]
+        if (
+            item.nicknames == unique_items[idx].nicknames
+            and item.annotations == unique_items[idx].annotations
+            and item.is_organization == unique_items[idx].is_organization
+        ):
+            results.append(base)
+        else:
+            results.append(
+                replace(
+                    base,
+                    nickname=item.nicknames[0] if item.nicknames else "",
+                    annotations=item.annotations,
+                    is_organization=item.is_organization,
+                )
+            )
+    return results
 
 
 def clean_name(
@@ -118,9 +139,9 @@ def iter_clean_csv(
 
     backend = resolve_parser(parser)
     table = (
-        hypocorisms
-        if hypocorisms is not None
-        else (get_hypocorism_table() if canonicalize_nicknames else None)
+        (hypocorisms if hypocorisms is not None else get_hypocorism_table())
+        if canonicalize_nicknames
+        else None
     )
     in_path = Path(infile)
     seen: set[tuple[str, str, str]] = set()
@@ -143,6 +164,14 @@ def iter_clean_csv(
             )
             for row, cleaned_list in zip(chunk, parsed_groups, strict=True):
                 for cleaned in cleaned_list:
+                    if include_all:
+                        rowid += 1
+                        yield {
+                            **{c: row.get(c) or "" for c in source_columns},
+                            "uniqid": rowid,
+                            **cleaned.to_output_dict(),
+                        }
+                        continue
                     key = cleaned.dedup_key
                     if table is not None:
                         key = (
@@ -150,11 +179,11 @@ def iter_clean_csv(
                             key[1],
                             key[2],
                         )
-                    if include_all or key not in seen:
+                    if key not in seen:
                         seen.add(key)
                         rowid += 1
                         yield {
-                            **{c: row[c] for c in source_columns},
+                            **{c: row.get(c) or "" for c in source_columns},
                             "uniqid": rowid,
                             **cleaned.to_output_dict(),
                         }
@@ -176,7 +205,7 @@ def clean_csv(
 
     Args:
         infile: Path to the input CSV file.
-        outfile: Path to write the cleaned CSV file.
+        outfile: Path to write the cleaned CSV file (must differ from ``infile``).
         col: Column name in ``infile`` containing raw names.
         include_all: If ``True``, keep duplicate names instead of deduplicating.
         parser: Parser backend name or instance.
@@ -192,8 +221,17 @@ def clean_csv(
 
     Raises:
         KeyError: If ``col`` is not present in ``infile``.
+        ValueError: If ``chunk_size < 1`` or ``infile`` and ``outfile`` resolve
+            to the same file.
     """
+    if chunk_size < 1:
+        raise ValueError("chunk_size must be at least 1")
+
     in_path = Path(infile)
+    out_path = Path(outfile)
+    if in_path.resolve() == out_path.resolve():
+        raise ValueError("infile and outfile must be different paths")
+
     with in_path.open(encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames is None or col not in reader.fieldnames:
@@ -213,7 +251,6 @@ def clean_csv(
     )
 
     written = 0
-    out_path = Path(outfile)
     with out_path.open("w", encoding="utf-8", newline="") as of:
         writer = csv.DictWriter(of, fieldnames=fieldnames)
         writer.writeheader()

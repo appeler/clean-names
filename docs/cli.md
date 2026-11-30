@@ -26,7 +26,9 @@ Options:
 ## Python streaming API
 
 - **`clean_csv(infile, outfile, ...)`** streams `infile` directly to `outfile`
-  in bounded memory and returns the number of rows written (`int`).
+  in chunks of `chunk_size` rows and returns the number of rows written (`int`).
+  Pass `include_all=True` (`--all`) for strictly `O(chunk_size)` memory;
+  default deduplication retains `O(unique keys)` seen tuples in memory.
 - **`iter_clean_csv(infile, ...)`** yields cleaned row dictionaries lazily one
   at a time for custom downstream pipelines.
 

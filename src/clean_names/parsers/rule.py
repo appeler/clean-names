@@ -9,7 +9,7 @@ from clean_names.models import CleanedName
 from clean_names.parsers.base import ROMAN_NUMERALS, build_cleaned_name
 
 _COURTESY_TITLES = frozenset({"MR", "MS", "MRS"})
-_GENERATION_WORDS = frozenset({"JR", "SR"}) | ROMAN_NUMERALS
+_GENERATION_WORDS = frozenset({"JR", "SR", "II", "III", "IV"})
 
 # Unambiguous English and international honorifics (informed by
 # opensanctions/rigour's MIT-licensed stopwords list). Words outside this set
@@ -130,8 +130,14 @@ def _repair_nameparser_quirks(
     suffix = ", ".join(suffix_parts)
 
     if middle_tokens:
-        trailing = middle_tokens[-1].strip().rstrip(".")
-        if len(middle_tokens) > 1 and trailing.upper() in ROMAN_NUMERALS:
+        raw_trailing = middle_tokens[-1].strip()
+        trailing = raw_trailing.rstrip(".")
+        if (
+            len(middle_tokens) > 1
+            and not raw_trailing.endswith(".")
+            and len(trailing) > 1
+            and trailing.upper() in ROMAN_NUMERALS
+        ):
             roman = trailing.upper()
             middle_tokens.pop()
         elif trailing.lower() in {"mr", "ms"}:

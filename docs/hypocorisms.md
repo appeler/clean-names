@@ -40,7 +40,8 @@ Every row in the CSV schema carries two independent boolean flags:
 
 ## Building larger tables from Kaikki / Wiktionary
 
-For broader recall, `scripts/build_hypocorisms.py` builds a filtered CSV from
+For broader recall, `scripts/build_hypocorisms.py` (available in the source
+repository checkout, not bundled in the wheel) builds a filtered CSV from
 Kaikki.org Wiktionary dumps gated by real first-name frequency and an optional
 SSA gender-consistency check (`--gender-freq`), and loads directly via
 `load_hypocorisms_csv()`.

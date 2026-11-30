@@ -129,7 +129,11 @@ class ScoredEdge:
 
 
 def _norm_key(value: str) -> str:
-    return fold_to_ascii(normalize_unicode(value)).strip().upper()
+    normed = normalize_unicode(value).strip()
+    if not normed:
+        return ""
+    folded = fold_to_ascii(normed).strip().upper()
+    return folded if folded else normed.upper()
 
 
 def _cat_name(cat: object) -> str:
@@ -221,15 +225,20 @@ def extract_kaikki_edges(jsonl_path: str | Path, lang: str) -> list[RawEdge]:
                     if not can_key or not var_key or can_key == var_key:
                         continue
                     pair = (can_key, var_key)
-                    if pair not in seen:
-                        seen[pair] = RawEdge(
-                            lang=lang_code,
-                            canonical=canonical,
-                            variant=variant,
-                            relation="hypocorism",
-                            gender=gender,
-                            tags=kept_tags,
-                        )
+                    candidate = RawEdge(
+                        lang=lang_code,
+                        canonical=canonical,
+                        variant=variant,
+                        relation="hypocorism",
+                        gender=gender,
+                        tags=kept_tags,
+                    )
+                    existing = seen.get(pair)
+                    if existing is None or (
+                        bool(set(existing.tags) & ARCHAIC_TAGS)
+                        and not bool(set(kept_tags) & ARCHAIC_TAGS)
+                    ):
+                        seen[pair] = candidate
 
     return _resolve_chains(list(seen.values()))
 
@@ -271,19 +280,39 @@ def load_frequency_table(path: str | Path) -> dict[str, int]:
     if freq_path.suffix.lower() == ".parquet":
         import pyarrow.parquet as pq  # type: ignore[import-not-found]
 
-        table = pq.read_table(freq_path, columns=["name", "first_count"])
-        for row in table.to_pylist():
-            key = _norm_key(str(row["name"] or ""))
-            val = int(row["first_count"] or 0)
-            if key and val > 0:
-                counts[key] += val
+        pf = pq.ParquetFile(freq_path)
+        schema_names = set(pf.schema_arrow.names)
+        if "name" not in schema_names or "first_count" not in schema_names:
+            raise ValueError(
+                f"Frequency parquet {freq_path} must contain 'name' and "
+                f"'first_count' columns; found {sorted(schema_names)}"
+            )
+        for batch in pf.iter_batches(columns=["name", "first_count"]):
+            names_col = batch.column(0).to_pylist()
+            counts_col = batch.column(1).to_pylist()
+            for raw_name, raw_count in zip(names_col, counts_col, strict=True):
+                key = _norm_key(str(raw_name or ""))
+                val = int(raw_count or 0)
+                if key and val > 0:
+                    counts[key] += val
         return dict(counts)
 
     with freq_path.open(encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
+        fieldnames = set(reader.fieldnames or ())
+        count_col = (
+            "first_count"
+            if "first_count" in fieldnames
+            else ("count" if "count" in fieldnames else None)
+        )
+        if "name" not in fieldnames or count_col is None:
+            raise ValueError(
+                f"Frequency CSV {freq_path} must contain 'name' and "
+                f"'first_count' (or 'count') columns; found {sorted(fieldnames)}"
+            )
         for row in reader:
             key = _norm_key(row.get("name") or "")
-            val = int(row.get("first_count") or row.get("count") or 0)
+            val = int(row.get(count_col) or 0)
             if key and val > 0:
                 counts[key] += val
     return dict(counts)

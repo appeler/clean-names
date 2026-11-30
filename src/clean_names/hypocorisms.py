@@ -20,7 +20,7 @@ from typing import Any, Self
 
 from clean_names.hygiene import fold_to_ascii, normalize_unicode
 
-_RE_MAPPING_SEP = re.compile(r"\s+-\s+")
+_RE_MAPPING_SEP = re.compile(r"\s+-\s*")
 _SUPPORTED_LANGUAGES = frozenset({"en", "es"})
 
 
@@ -96,7 +96,7 @@ def _load_hypocorisms_rows(
     include_archaic: bool = False,
     allowed_langs: set[str] | None = None,
 ) -> HypocorismTable:
-    entries: list[tuple[list[str], list[str]]] = []
+    raw_edges: list[tuple[str, str, bool]] = []
     for row in rows:
         lang = str(row.get("lang") or "").strip().lower()
         if allowed_langs is not None and lang not in allowed_langs:
@@ -105,12 +105,26 @@ def _load_hypocorisms_rows(
         dedup_safe = _parse_bool(row.get("dedup_safe"))
         if is_archaic and not include_archaic:
             continue
-        if dedup_only and not dedup_safe:
-            continue
-        can = str(row.get("canonical_key") or row.get("canonical") or "").strip()
-        var = str(row.get("variant_key") or row.get("variant") or "").strip()
+        can = _norm_token(str(row.get("canonical_key") or row.get("canonical") or ""))
+        var = _norm_token(str(row.get("variant_key") or row.get("variant") or ""))
         if can and var:
-            entries.append(([can], [var]))
+            raw_edges.append((can, var, dedup_safe))
+
+    if dedup_only:
+        canonicals_by_var: dict[str, set[str]] = defaultdict(set)
+        unsafe_vars: set[str] = set()
+        for can, var, dedup_safe in raw_edges:
+            canonicals_by_var[var].add(can)
+            if not dedup_safe:
+                unsafe_vars.add(var)
+        entries = [
+            ([can], [var])
+            for can, var, _ in raw_edges
+            if var not in unsafe_vars and len(canonicals_by_var[var]) == 1
+        ]
+    else:
+        entries = [([can], [var]) for can, var, _ in raw_edges]
+
     return HypocorismTable.from_pairs(entries)
 
 

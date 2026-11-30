@@ -23,10 +23,18 @@ class CleanedName:
 
     @property
     def dedup_key(self) -> tuple[str, str, str]:
-        """Case-insensitive deduplication key matching historical behavior."""
+        """Case-insensitive deduplication key preserving generational distinctions."""
+        gen_parts = [
+            p
+            for p in (
+                self.roman_numeral.lower(),
+                self.suffix.strip().rstrip(".").lower(),
+            )
+            if p
+        ]
         last_key = (
-            f"{self.last.lower()} {self.roman_numeral.lower()}".strip()
-            if self.roman_numeral
+            f"{self.last.lower()} {' '.join(gen_parts)}".strip()
+            if gen_parts
             else self.last.lower()
         )
         return (self.first.lower(), self.middle.lower(), last_key)

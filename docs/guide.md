@@ -17,9 +17,10 @@ and control each one:
    characters, extracts parenthetical annotations (party/state tags, maiden
    names) into `annotations`, and extracts quoted nicknames into `nicknames`.
 3. **Split joint records.**
-   Entries such as `"Smith, John A. & Jane B."` or `"Mr. and Mrs. John Smith"`
-   expand into separate person records with surname propagation unless
-   `split_joint=False`.
+   Entries such as `"Smith, John A. & Jane B."` expand into separate person
+   records with surname propagation unless `split_joint=False`, while household
+   honorific prefixes like `"Mr. & Mrs. John Smith"` and organizations like
+   `"Smith & Sons LLC"` are kept intact as a single record.
 4. **Parse into structured parts.**
    `clean_name()` and `clean_names()` produce `CleanedName` records containing
    `first`, `middle`, `last`, `title`, `suffix`, and `roman_numeral`.
