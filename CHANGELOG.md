@@ -2,7 +2,9 @@
 
 All notable changes to Nom de Broom are documented in this file.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-01
+
+### First PyPI release
 
 - Renamed `clean-names` to Nom de Broom. The command and distribution are
   `nom-de-broom`. Import the same functions from `nom_de_broom`.
@@ -10,8 +12,6 @@ All notable changes to Nom de Broom are documented in this file.
 - Extract explicitly labeled relatives from personal names. The Python records
   expose `relation` and `relative`. The CSV writer adds `Relation` and
   `Relative` and preserves namesakes with different named relatives.
-
-## [0.3.0] - 2026-11-28
 
 ### Added
 

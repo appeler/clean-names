@@ -35,14 +35,14 @@ Before running a parser, walk through five questions about your column:
 ## Installation
 
 ```bash
-pip install "nom-de-broom @ git+https://github.com/appeler/nom-de-broom.git"
+pip install nom-de-broom
 ```
 
 Optional extras:
 
 ```bash
-pip install "nom-de-broom[ml] @ git+https://github.com/appeler/nom-de-broom.git"   # parsernaam ML backend
-pip install "nom-de-broom[llm] @ git+https://github.com/appeler/nom-de-broom.git"  # batchlane async LLM batching
+pip install "nom-de-broom[ml]"   # parsernaam ML backend
+pip install "nom-de-broom[llm]"  # batchlane async LLM batching
 # For budget-capped cached Muse Spark calls:
 uv add "museclient @ git+https://github.com/gojiplus/museclient"
 ```
