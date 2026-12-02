@@ -63,16 +63,37 @@ _RELATION = re.compile(
 )
 
 
-def _split_relation(text: str) -> tuple[str, str, str]:
-    match = _RELATION.search(text)
-    if match is None:
-        return text, "", ""
-    label = next(value for value in match.groups() if value)
-    return (
-        text[: match.start()].rstrip(" ,"),
-        _RELATIONS[label.casefold()],
-        text[match.end() :].strip(),
+_NOTE_OR_QUOTE = re.compile(
+    "|".join(
+        p.pattern
+        for p in (_RE_PARENS, _RE_BRACKETS, _RE_DOUBLE_QUOTED, _RE_SINGLE_QUOTED)
     )
+)
+
+
+def _split_relation(text: str) -> tuple[str, str, str]:
+    for match in _RELATION.finditer(text):
+        # A label inside a nickname or an unrelated note belongs to that text.
+        note = next(
+            (
+                m
+                for m in _NOTE_OR_QUOTE.finditer(text)
+                if m.start() <= match.start() < m.end()
+            ),
+            None,
+        )
+        if note is None:
+            subject = text[: match.start()].rstrip(" ,")
+            relative = text[match.end() :]
+        elif note[0][0] in "([" and not text[note.start() + 1 : match.start()].strip():
+            subject = (text[: note.start()] + " " + text[note.end() :]).strip()
+            relative = text[match.end() : note.end() - 1]
+        else:
+            continue
+        if subject and relative.strip():
+            label = next(value for value in match.groups() if value)
+            return subject, _RELATIONS[label.casefold()], relative.strip()
+    return text, "", ""
 
 
 PLACEHOLDER_STRINGS = frozenset(
@@ -443,26 +464,17 @@ def normalize_raw_name(
     results: list[HygieneResult] = []
 
     for piece in slices:
-        text, paren_annots = _extract_matches(_RE_PARENS, piece)
+        if is_organization(piece):
+            subject, relation, relative = piece, "", ""
+        else:
+            subject, relation, relative = _split_relation(piece)
+        text, paren_annots = _extract_matches(_RE_PARENS, subject)
         text, bracket_annots = _extract_matches(_RE_BRACKETS, text)
         text, dq_nicks = _extract_matches(_RE_DOUBLE_QUOTED, text)
         text, sq_nicks = _extract_matches(_RE_SINGLE_QUOTED, text)
 
         annotations = [*paren_annots, *bracket_annots]
         nicknames = [*dq_nicks, *sq_nicks]
-        relation = relative = ""
-        if not is_organization(piece):
-            subject, kind, name = _split_relation(text)
-            if subject and kind:
-                text, relation, relative = subject, kind, name
-            elif text.strip():
-                for note in annotations:
-                    prefix, kind, name = _split_relation(note)
-                    if not prefix and kind:
-                        relation, relative = kind, name
-                        annotations.remove(note)
-                        break
-
         text = _RE_APOS_PREFIX_SPACE.sub(r"\1'\2", text)
         text = _RE_COMMA_NO_SPACE.sub(", ", text)
         text = _RE_MULTI_SPACE.sub(" ", text).strip()

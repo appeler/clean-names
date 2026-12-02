@@ -65,4 +65,4 @@ The supported labels are `S/O`, `D/O`, `W/O`, the English phrases
 `son of`, `daughter of`, `wife of`, and the Hindi labels `पुत्र`, `पुत्री`,
 and `पत्नी`. Uppercase and lowercase Latin letters, a zero for the O,
 and parenthesized or bracketed labels are accepted. The relative's name
-retains its spelling. Both fields are empty strings on an unlabeled row.
+retains its spelling, including any quoted nickname in the relative's name. Both fields are empty strings on an unlabeled row.

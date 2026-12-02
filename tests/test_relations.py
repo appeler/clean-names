@@ -79,3 +79,19 @@ def test_source_relative_column_survives(tmp_path):
         (record,) = csv.DictReader(f)
     assert record["Relative"] == "original value"
     assert record["ParsedRelative"] == "Swai Singh"
+
+
+def test_relative_keeps_its_own_nickname_and_notes():
+    for name in (
+        'Manoj "Sonny" Kumar S/o Ram "Babu" Singh',
+        'Manoj "Sonny" Kumar (S/o Ram "Babu" Singh)',
+    ):
+        (person,) = clean_name(name)
+        assert person.nickname == "Sonny"
+        assert person.relative == 'Ram "Babu" Singh'
+    (person,) = clean_name("Manoj S/o Ram [Babu] Singh")
+    assert person.relative == "Ram [Babu] Singh"
+    assert person.annotations == ()
+    (person,) = clean_name('Manoj "son of Delhi" Kumar')
+    assert person.relative == ""
+    assert person.nickname == "son of Delhi"
