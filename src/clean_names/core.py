@@ -22,6 +22,17 @@ OUTPUT_COLUMNS = [
 ]
 
 
+def _relative_headers(source_columns: list[str]) -> dict[str, str]:
+    """Keep existing CSV columns, including a separately recorded relative."""
+    names = {}
+    for key in ("Relation", "Relative"):
+        column = key
+        while column in source_columns:
+            column = "Parsed" + column
+        names[key] = column
+    return names
+
+
 def _parse_unique(
     items: list[HygieneResult],
     backend: ParserBackend,
@@ -56,16 +67,17 @@ def _parse_unique(
             and item.annotations == unique_items[idx].annotations
             and item.is_organization == unique_items[idx].is_organization
         ):
-            results.append(base)
+            result = base
         else:
-            results.append(
-                replace(
-                    base,
-                    nickname=item.nicknames[0] if item.nicknames else "",
-                    annotations=item.annotations,
-                    is_organization=item.is_organization,
-                )
+            result = replace(
+                base,
+                nickname=", ".join(item.nicknames),
+                annotations=item.annotations,
+                is_organization=item.is_organization,
             )
+        if (result.relation, result.relative) != (item.relation, item.relative):
+            result = replace(result, relation=item.relation, relative=item.relative)
+        results.append(result)
     return results
 
 
@@ -144,7 +156,7 @@ def iter_clean_csv(
         else None
     )
     in_path = Path(infile)
-    seen: set[tuple[str, str, str]] = set()
+    seen: set[tuple[str, str, str, str, str]] = set()
     rowid = 0
 
     with in_path.open(encoding="utf-8-sig", newline="") as f:
@@ -152,6 +164,8 @@ def iter_clean_csv(
         if reader.fieldnames is None or col not in reader.fieldnames:
             raise KeyError(f"Column {col!r} not found in {in_path}")
         source_columns = [c for c in reader.fieldnames if c not in OUTPUT_COLUMNS]
+
+        relative_headers = _relative_headers(source_columns)
 
         while True:
             chunk = list(islice(reader, chunk_size))
@@ -164,29 +178,20 @@ def iter_clean_csv(
             )
             for row, cleaned_list in zip(chunk, parsed_groups, strict=True):
                 for cleaned in cleaned_list:
-                    if include_all:
-                        rowid += 1
-                        yield {
-                            **{c: row.get(c) or "" for c in source_columns},
-                            "uniqid": rowid,
-                            **cleaned.to_output_dict(),
-                        }
-                        continue
-                    key = cleaned.dedup_key
-                    if table is not None:
-                        key = (
-                            table.canonicalize(key[0]).lower(),
-                            key[1],
-                            key[2],
-                        )
-                    if key not in seen:
+                    if not include_all:
+                        key = cleaned.dedup_key
+                        if table is not None:
+                            key = (table.canonicalize(key[0]).lower(), *key[1:])
+                        if key in seen:
+                            continue
                         seen.add(key)
-                        rowid += 1
-                        yield {
-                            **{c: row.get(c) or "" for c in source_columns},
-                            "uniqid": rowid,
-                            **cleaned.to_output_dict(),
-                        }
+                    rowid += 1
+                    parsed = cleaned.to_output_dict()
+                    yield {
+                        **{c: row.get(c) or "" for c in source_columns},
+                        "uniqid": rowid,
+                        **{relative_headers.get(k, k): v for k, v in parsed.items()},
+                    }
 
 
 def clean_csv(
@@ -237,7 +242,11 @@ def clean_csv(
         if reader.fieldnames is None or col not in reader.fieldnames:
             raise KeyError(f"Column {col!r} not found in {in_path}")
         source_columns = [c for c in reader.fieldnames if c not in OUTPUT_COLUMNS]
-        fieldnames = [*source_columns, *OUTPUT_COLUMNS]
+        fieldnames = [
+            *source_columns,
+            *OUTPUT_COLUMNS,
+            *_relative_headers(source_columns).values(),
+        ]
 
     row_iter = iter_clean_csv(
         infile=in_path,

@@ -4,6 +4,10 @@ All notable changes to `clean-names` are documented in this file.
 
 ## [Unreleased]
 
+- Extract explicitly labeled relatives from personal names. The Python records
+  expose `relation` and `relative`. The CSV writer adds `Relation` and
+  `Relative` and preserves namesakes with different named relatives.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added

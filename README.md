@@ -105,6 +105,14 @@ results = clean_names(["HALL, GUS", "Angelica Caraballo Santiago"], parser=casca
 print(cascade.last_batch_stats)
 ```
 
+### Names with a labeled relative
+
+`clean_name("Kanhiya Lal S/o Goutam Lal")` returns one person with first name
+`Kanhiya`, last name `Lal`, relation `son of`, and relative `Goutam Lal`.
+CSV output includes `Relation` and `Relative`. Two people named Manoj Kumar
+with different named fathers retain separate rows. See the
+[cleaning guide](https://github.com/appeler/clean-names/blob/master/docs/guide.md#labeled-relatives) for accepted labels.
+
 ## Application
 
 Originally built to clean candidate names in CF-Scores from the [Database on Ideology, Money in Politics, and Elections (DIME)](http://data.stanford.edu/dime). The processed dataset is archived on [Harvard Dataverse](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/28949).

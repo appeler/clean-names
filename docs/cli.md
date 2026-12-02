@@ -46,3 +46,20 @@ rows_written = clean_csv(
 for row in iter_clean_csv("voters.csv", col="Name"):
     ...
 ```
+
+## Relatives in CSV output
+
+Two columns, `Relation` and `Relative`, accompany the parsed name. Given these
+two records, the default CSV cleaner writes both:
+
+| Name | FirstName | LastName | Relation | Relative |
+| --- | --- | --- | --- | --- |
+| Manoj Kumar S/o Swai Singh | MANOJ | Kumar | son of | Swai Singh |
+| Manoj Kumar S/o Keshar Dev | MANOJ | Kumar | son of | Keshar Dev |
+
+Deduplication includes the relationship and the relative's name, ignoring case
+and repeated spaces. An unlabeled record stays distinct from a labeled record.
+Use `--all` to retain repeated input records as well.
+If a source already has a `Relation` or `Relative` column, its values are
+preserved. The corresponding generated column gains a `Parsed` prefix until
+its heading is unique, for example `ParsedRelative`.

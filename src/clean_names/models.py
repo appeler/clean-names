@@ -21,8 +21,11 @@ class CleanedName:
     parser_used: str = "nameparser"
     model_score: float | None = None
 
+    relation: str = ""
+    relative: str = ""
+
     @property
-    def dedup_key(self) -> tuple[str, str, str]:
+    def dedup_key(self) -> tuple[str, str, str, str, str]:
         """Case-insensitive deduplication key preserving generational distinctions."""
         gen_parts = [
             p
@@ -37,7 +40,13 @@ class CleanedName:
             if gen_parts
             else self.last.lower()
         )
-        return (self.first.lower(), self.middle.lower(), last_key)
+        return (
+            self.first.lower(),
+            self.middle.lower(),
+            last_key,
+            self.relation,
+            " ".join(self.relative.casefold().split()),
+        )
 
     def to_output_dict(self) -> dict[str, str]:
         """Format parsed components into the historical CSV output columns."""
@@ -48,4 +57,6 @@ class CleanedName:
             "RomanNumeral": self.roman_numeral.upper(),
             "Title": self.title.upper(),
             "Suffix": self.suffix.upper(),
+            "Relation": self.relation,
+            "Relative": self.relative,
         }

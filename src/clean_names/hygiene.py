@@ -42,6 +42,39 @@ _RE_COMMA_NO_SPACE = re.compile(r",(?=\S)")
 _RE_MULTI_SPACE = re.compile(r"\s+")
 _RE_NON_ALNUM = re.compile(r"[^A-Z0-9]")
 
+# Slash markers occur in electoral rolls, sometimes after initials or an extra
+# separator ("A.K.S/O RAM", "JANKI /W/O BHARTHA"). C/O is a mailing marker.
+_RELATIONS = {
+    "s": "son of",
+    "d": "daughter of",
+    "w": "wife of",
+    "son": "son of",
+    "daughter": "daughter of",
+    "wife": "wife of",
+    "पुत्र": "son of",
+    "पुत्री": "daughter of",
+    "पत्नी": "wife of",
+}
+_RELATION = re.compile(
+    r"(?<![\w/])(?:/\s*)?(?:(?P<code>[SDW])\s*/\s*[O0]|"
+    r"(?P<word>son|daughter|wife)\s+of|(?P<hindi>पुत्री?|पत्नी))"
+    r"(?:\s*[.:-]\s*|\s+)(?=[^\W\d_])",
+    re.IGNORECASE,
+)
+
+
+def _split_relation(text: str) -> tuple[str, str, str]:
+    match = _RELATION.search(text)
+    if match is None:
+        return text, "", ""
+    label = next(value for value in match.groups() if value)
+    return (
+        text[: match.start()].rstrip(" ,"),
+        _RELATIONS[label.casefold()],
+        text[match.end() :].strip(),
+    )
+
+
 PLACEHOLDER_STRINGS = frozenset(
     {
         "",
@@ -150,6 +183,8 @@ class HygieneResult:
     is_placeholder: bool = False
     last_only: bool = False
     is_organization: bool = False
+    relation: str = ""
+    relative: str = ""
 
 
 def normalize_unicode(text: str) -> str:
@@ -289,6 +324,12 @@ def _split_top_level_joint(text: str) -> list[str]:
     bracket_depth = 0
     in_double = False
     in_single = False
+    protected_slashes = {
+        i
+        for marker in _RELATION.finditer(text)
+        for i in range(marker.start(), marker.end())
+        if text[i] == "/"
+    }
     n = len(text)
 
     for i, ch in enumerate(text):
@@ -309,6 +350,8 @@ def _split_top_level_joint(text: str) -> list[str]:
             elif ch == "]" and bracket_depth > 0:
                 bracket_depth -= 1
             elif paren_depth == 0 and bracket_depth == 0 and ch in {"&", "/"}:
+                if i in protected_slashes:
+                    continue
                 if ch == "/":
                     # Skip "c/o" and "N/A".
                     before = text[:i].rstrip().lower()
@@ -354,6 +397,7 @@ def _split_joint(text: str) -> list[str]:
             for part in parts[1:]:
                 stripped_part, _ = _extract_matches(_RE_PARENS, part)
                 stripped_part, _ = _extract_matches(_RE_BRACKETS, stripped_part)
+                stripped_part, _, _ = _split_relation(stripped_part)
                 stripped_part = stripped_part.strip()
                 if is_placeholder(stripped_part):
                     continue
@@ -406,6 +450,18 @@ def normalize_raw_name(
 
         annotations = [*paren_annots, *bracket_annots]
         nicknames = [*dq_nicks, *sq_nicks]
+        relation = relative = ""
+        if not is_organization(piece):
+            subject, kind, name = _split_relation(text)
+            if subject and kind:
+                text, relation, relative = subject, kind, name
+            elif text.strip():
+                for note in annotations:
+                    prefix, kind, name = _split_relation(note)
+                    if not prefix and kind:
+                        relation, relative = kind, name
+                        annotations.remove(note)
+                        break
 
         text = _RE_APOS_PREFIX_SPACE.sub(r"\1'\2", text)
         text = _RE_COMMA_NO_SPACE.sub(", ", text)
@@ -442,6 +498,8 @@ def normalize_raw_name(
                 is_placeholder=False,
                 last_only=last_only,
                 is_organization=is_organization(text),
+                relation=relation,
+                relative=relative,
             )
         )
 
