@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from clean_names import clean_csv, clean_name, clean_names, normalize_raw_name
+from nom_de_broom import clean_csv, clean_name, clean_names, normalize_raw_name
 
 
 @pytest.mark.parametrize("split_joint", [True, False])

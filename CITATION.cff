@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "clean-names"
+title: "Nom de Broom"
 version: "0.3.0"
 authors:
   - family-names: "Sood"
     given-names: "Gaurav"
-repository-code: "https://github.com/appeler/clean-names"
+repository-code: "https://github.com/appeler/nom-de-broom"
 license: MIT

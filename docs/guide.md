@@ -4,7 +4,7 @@ Real-world name columns (voter files, FEC/DIME donor tables, campaign filings,
 corporate registries) mix personal names with organizations, placeholders,
 annotations, diacritics, and joint household entries.
 
-`clean-names` separates cleaning into five explicit stages so you can inspect
+`nom-de-broom` separates cleaning into five explicit stages so you can inspect
 and control each one:
 
 1. **Is this a person at all?**
@@ -34,7 +34,7 @@ and control each one:
 ## Example
 
 ```python
-from clean_names import clean_name, is_organization, normalize_raw_name
+from nom_de_broom import clean_name, is_organization, normalize_raw_name
 
 assert is_organization("FRIENDS OF JANE DOE")
 assert is_organization("ACME HOLDINGS LLC")
@@ -54,7 +54,7 @@ candidate's. The cleaner recognizes the slash in a relationship label before
 it splits a joint entry into people. For example:
 
 ```python
-from clean_names import clean_name
+from nom_de_broom import clean_name
 
 (person,) = clean_name("Kanhiya Lal S/o Goutam Lal")
 assert (person.first, person.last) == ("Kanhiya", "Lal")

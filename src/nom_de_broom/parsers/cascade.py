@@ -4,10 +4,10 @@ import unicodedata
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from clean_names.hygiene import HygieneResult
-from clean_names.models import CleanedName
-from clean_names.parsers.base import ParserBackend
-from clean_names.parsers.rule import NameparserBackend
+from nom_de_broom.hygiene import HygieneResult
+from nom_de_broom.models import CleanedName
+from nom_de_broom.parsers.base import ParserBackend
+from nom_de_broom.parsers.rule import NameparserBackend
 
 
 @dataclass(frozen=True, slots=True)

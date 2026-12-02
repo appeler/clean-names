@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from clean_names import CleanedName, clean_csv, clean_name, iter_clean_csv
-from clean_names.cli import main
+from nom_de_broom import CleanedName, clean_csv, clean_name, iter_clean_csv
+from nom_de_broom.cli import main
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 

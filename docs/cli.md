@@ -1,13 +1,13 @@
 # CLI & streaming CSV
 
 Large donor tables and voter rolls (1M–10M+ rows) should never be buffered
-entirely in memory. Both the `clean-names` CLI and the Python CSV helpers
+entirely in memory. Both the `nom-de-broom` CLI and the Python CSV helpers
 stream input in bounded chunks (`chunk_size=10_000` by default).
 
 ## Command line
 
 ```bash
-clean-names names.csv -o cleaned_names.csv
+nom-de-broom names.csv -o cleaned_names.csv
 ```
 
 Options:
@@ -33,7 +33,7 @@ Options:
   at a time for custom downstream pipelines.
 
 ```python
-from clean_names import clean_csv, iter_clean_csv
+from nom_de_broom import clean_csv, iter_clean_csv
 
 rows_written = clean_csv(
     "voters.csv",

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from clean_names import (
+from nom_de_broom import (
     canonical_names,
     canonicalize_first_name,
     get_hypocorism_table,

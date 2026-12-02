@@ -18,6 +18,6 @@ jobs:
   ci:
     uses: gojiplus/py-canon/.github/workflows/reusable-ci.yml@cbbd23ce952c1d1590c3a1a6cc8d6307cf672db5 # v1
     with:
-      wheel-import: clean_names
+      wheel-import: nom_de_broom
       coverage-floor: 90
       run-preen: true

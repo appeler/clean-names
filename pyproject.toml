@@ -3,7 +3,7 @@ requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
 
 [project]
-name = "clean-names"
+name = "nom-de-broom"
 version = "0.3.0"
 description = "Clean, parse, and deduplicate lists of dirty human names"
 readme = "README.md"
@@ -33,15 +33,15 @@ ml = ["parsernaam", "pandas"]
 llm = ["batchlane"]
 
 [project.urls]
-Homepage = "https://github.com/appeler/clean-names"
-Repository = "https://github.com/appeler/clean-names"
-Issues = "https://github.com/appeler/clean-names/issues"
+Homepage = "https://github.com/appeler/nom-de-broom"
+Repository = "https://github.com/appeler/nom-de-broom"
+Issues = "https://github.com/appeler/nom-de-broom/issues"
 
 [project.scripts]
-clean-names = "clean_names.cli:main"
+nom-de-broom = "nom_de_broom.cli:main"
 
 [tool.uv.build-backend]
-module-name = "clean_names"
+module-name = "nom_de_broom"
 module-root = "src"
 
 [dependency-groups]
@@ -98,4 +98,4 @@ addopts = ["--strict-config", "--strict-markers", "-ra"]
 filterwarnings = ["error"]
 
 [tool.coverage.run]
-source = ["src/clean_names"]
+source = ["src/nom_de_broom"]

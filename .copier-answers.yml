@@ -8,5 +8,5 @@ default_branch: master
 description: Clean, parse, and deduplicate lists of dirty human names
 needs_cli: true
 org: appeler
-package_name: clean_names
-project_name: clean-names
+package_name: nom_de_broom
+project_name: nom-de-broom

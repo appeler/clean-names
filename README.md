@@ -1,21 +1,21 @@
-# clean-names
+# Nom de Broom
 
-[![CI](https://github.com/appeler/clean-names/actions/workflows/ci.yml/badge.svg)](https://github.com/appeler/clean-names/actions/workflows/ci.yml)
-[![Docs](https://github.com/appeler/clean-names/actions/workflows/docs.yml/badge.svg)](https://github.com/appeler/clean-names/actions/workflows/docs.yml)
+[![CI](https://github.com/appeler/nom-de-broom/actions/workflows/ci.yml/badge.svg)](https://github.com/appeler/nom-de-broom/actions/workflows/ci.yml)
+[![Docs](https://github.com/appeler/nom-de-broom/actions/workflows/docs.yml/badge.svg)](https://github.com/appeler/nom-de-broom/actions/workflows/docs.yml)
 
 Clean, normalize, parse, and deduplicate lists of dirty human names in CSV files or Python.
 
-`clean-names` separates name processing into three composable stages:
+`nom-de-broom` separates name processing into three composable stages:
 
 1. **Pre-parse hygiene** (`normalize_raw_name`, `census_normalize`, `split_hybrid_surname`, `is_organization`): Unicode NFKC normalization, curly quote/dash cleanup, placeholder detection (`N/A`, `<UNKNOWN>`, `DO NOT USE`, `(none)`), structural non-person flagging (`LLC`, `PAC`, `Friends of ...`, `Estate of ...`), parenthetical annotation & quoted nickname extraction (without corrupting apostrophes like `O'Brien, D'Angelo`), joint-name splitting with shared-surname propagation (`Smith, John A. & Jane B.`, while keeping `Mr. & Mrs. John Smith` intact), U.S. Census surname-table normalization (Word et al. 2007 / Comenetz 2016), and particle-aware hybrid surname splitting (`Kennedy-Wall`, `Caraballo Santiago`, `De La Cruz`).
 2. **Pluggable parsing** (`NameparserBackend`, `ParsernaamBackend`, `LLMParserBackend`, `CascadeBackend`): deterministic `nameparser>=3.0` by default, optional ML via [appeler/parsernaam](https://github.com/appeler/parsernaam), optional structured LLM parsing via [gojiplus/museclient](https://github.com/gojiplus/museclient) or [gojiplus/batchlane](https://github.com/gojiplus/batchlane), and `CascadeBackend` to escalate only ambiguous rows (such as uncomma'd multi-word Hispanic surnames).
-3. **Deterministic deduplication, hypocorisms & streaming CSV I/O** (`clean_csv`, `iter_clean_csv`, `clean-names` CLI, `get_hypocorism_table`, `canonicalize_first_name`, `get_nicknames`, `load_hypocorisms_csv`).
+3. **Deterministic deduplication, hypocorisms & streaming CSV I/O** (`clean_csv`, `iter_clean_csv`, `nom-de-broom` CLI, `get_hypocorism_table`, `canonicalize_first_name`, `get_nicknames`, `load_hypocorisms_csv`).
 
 ## Mental map: how to clean dirty name data
 
 Before running a parser, walk through five questions about your column:
 
-1. **Are all rows actually people?** Administrative and donor files (FEC, DIME, lobbying) mix people with placeholders (`<UNKNOWN>`, `(none)`, `DO NOT USE`) and organizations (`ACME HOLDINGS LLC`, `FRIENDS OF JANE DOE`, `ESTATE OF JOHN DOE`). `clean-names` skips placeholders automatically and sets `is_organization=True` on unambiguous legal/committee/estate markers (non-destructively, so you decide whether to filter them). Ambiguous entity disambiguation (`Apple` vs. `Apple Martin`) is an NER task outside this package.
+1. **Are all rows actually people?** Administrative and donor files (FEC, DIME, lobbying) mix people with placeholders (`<UNKNOWN>`, `(none)`, `DO NOT USE`) and organizations (`ACME HOLDINGS LLC`, `FRIENDS OF JANE DOE`, `ESTATE OF JOHN DOE`). `nom-de-broom` skips placeholders automatically and sets `is_organization=True` on unambiguous legal/committee/estate markers (non-destructively, so you decide whether to filter them). Ambiguous entity disambiguation (`Apple` vs. `Apple Martin`) is an NER task outside this package.
 2. **What irrelevant info is embedded in the string?** Parenthetical tags `(D-CA)`, `[Deceased]`, and quoted nicknames `"Johnny"` are extracted into `annotations` and `nickname` before parsing—never silently merged into `first` or `last` and never corrupting apostrophes (`O'Brien, D'Angelo`, `D' Oyen`).
 3. **How is name order encoded?**
    - **Comma-formatted (`LAST, FIRST`)**: deterministic `NameparserBackend` handles ~99.98% of US voter records at ~15k rows/s.
@@ -35,14 +35,14 @@ Before running a parser, walk through five questions about your column:
 ## Installation
 
 ```bash
-pip install clean-names
+pip install "nom-de-broom @ git+https://github.com/appeler/nom-de-broom.git"
 ```
 
 Optional extras:
 
 ```bash
-pip install "clean-names[ml]"   # parsernaam ML backend
-pip install "clean-names[llm]"  # batchlane async LLM batching
+pip install "nom-de-broom[ml] @ git+https://github.com/appeler/nom-de-broom.git"   # parsernaam ML backend
+pip install "nom-de-broom[llm] @ git+https://github.com/appeler/nom-de-broom.git"  # batchlane async LLM batching
 # For budget-capped cached Muse Spark calls:
 uv add "museclient @ git+https://github.com/gojiplus/museclient"
 ```
@@ -52,7 +52,7 @@ uv add "museclient @ git+https://github.com/gojiplus/museclient"
 ### Command line
 
 ```bash
-clean-names names.csv -o cleaned_names.csv
+nom-de-broom names.csv -o cleaned_names.csv
 ```
 
 Options:
@@ -71,7 +71,7 @@ Options:
 ### Python API
 
 ```python
-from clean_names import (
+from nom_de_broom import (
     canonicalize_first_name,
     clean_csv,
     clean_name,
@@ -97,7 +97,7 @@ written = clean_csv("names.csv", "cleaned_names.csv", col="Name")
 For hard/ambiguous rows (such as uncomma'd multi-word surnames), escalate only ambiguous inputs via `CascadeBackend`:
 
 ```python
-from clean_names import CascadeBackend, LLMParserBackend, clean_names
+from nom_de_broom import CascadeBackend, LLMParserBackend, clean_names
 
 llm = LLMParserBackend.from_batchlane("groq/llama-3.3-70b-versatile")
 cascade = CascadeBackend(escalator=llm)
@@ -111,7 +111,7 @@ print(cascade.last_batch_stats)
 `Kanhiya`, last name `Lal`, relation `son of`, and relative `Goutam Lal`.
 CSV output includes `Relation` and `Relative`. Two people named Manoj Kumar
 with different named fathers retain separate rows. See the
-[cleaning guide](https://github.com/appeler/clean-names/blob/master/docs/guide.md#labeled-relatives) for accepted labels.
+[cleaning guide](https://github.com/appeler/nom-de-broom/blob/master/docs/guide.md#labeled-relatives) for accepted labels.
 
 ## Application
 
@@ -119,4 +119,4 @@ Originally built to clean candidate names in CF-Scores from the [Database on Ide
 
 ## License
 
-MIT License. See [LICENSE](https://github.com/appeler/clean-names/blob/master/LICENSE).
+MIT License. See [LICENSE](https://github.com/appeler/nom-de-broom/blob/master/LICENSE).

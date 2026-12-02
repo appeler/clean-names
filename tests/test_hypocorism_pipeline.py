@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from clean_names import load_hypocorisms_csv
+from nom_de_broom import load_hypocorisms_csv
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 

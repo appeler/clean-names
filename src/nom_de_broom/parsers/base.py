@@ -4,8 +4,8 @@ import re
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
-from clean_names.hygiene import HygieneResult, census_normalize, split_hybrid_surname
-from clean_names.models import CleanedName
+from nom_de_broom.hygiene import HygieneResult, census_normalize, split_hybrid_surname
+from nom_de_broom.models import CleanedName
 
 ROMAN_NUMERALS = frozenset(
     {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"}

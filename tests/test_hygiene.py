@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clean_names import (
+from nom_de_broom import (
     census_normalize,
     clean_name,
     fold_to_ascii,
