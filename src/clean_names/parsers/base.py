@@ -71,6 +71,8 @@ def build_cleaned_name(
         suffix=norm_suffix,
         nickname=norm_nick,
         annotations=hygiene.annotations,
+        relation=hygiene.relation,
+        relative=hygiene.relative,
         census_last=census_normalize(norm_last),
         surname_parts=split_hybrid_surname(norm_last),
         is_organization=hygiene.is_organization,

@@ -42,6 +42,60 @@ _RE_COMMA_NO_SPACE = re.compile(r",(?=\S)")
 _RE_MULTI_SPACE = re.compile(r"\s+")
 _RE_NON_ALNUM = re.compile(r"[^A-Z0-9]")
 
+# Slash markers occur in electoral rolls, sometimes after initials or an extra
+# separator ("A.K.S/O RAM", "JANKI /W/O BHARTHA"). C/O is a mailing marker.
+_RELATIONS = {
+    "s": "son of",
+    "d": "daughter of",
+    "w": "wife of",
+    "son": "son of",
+    "daughter": "daughter of",
+    "wife": "wife of",
+    "पुत्र": "son of",
+    "पुत्री": "daughter of",
+    "पत्नी": "wife of",
+}
+_RELATION = re.compile(
+    r"(?<![\w/])(?:/\s*)?(?:(?P<code>[SDW])\s*/\s*[O0]|"
+    r"(?P<word>son|daughter|wife)\s+of|(?P<hindi>पुत्री?|पत्नी))"
+    r"(?:\s*[.:-]\s*|\s+)(?=[\"']?[^\W\d_])",
+    re.IGNORECASE,
+)
+
+
+_NOTE_OR_QUOTE = re.compile(
+    "|".join(
+        p.pattern
+        for p in (_RE_PARENS, _RE_BRACKETS, _RE_DOUBLE_QUOTED, _RE_SINGLE_QUOTED)
+    )
+)
+
+
+def _split_relation(text: str) -> tuple[str, str, str]:
+    for match in _RELATION.finditer(text):
+        # A label inside a nickname or an unrelated note belongs to that text.
+        note = next(
+            (
+                m
+                for m in _NOTE_OR_QUOTE.finditer(text)
+                if m.start() <= match.start() < m.end()
+            ),
+            None,
+        )
+        if note is None:
+            subject = text[: match.start()].rstrip(" ,")
+            relative = text[match.end() :]
+        elif note[0][0] in "([" and not text[note.start() + 1 : match.start()].strip():
+            subject = (text[: note.start()] + " " + text[note.end() :]).strip()
+            relative = text[match.end() : note.end() - 1]
+        else:
+            continue
+        if subject and relative.strip():
+            label = next(value for value in match.groups() if value)
+            return subject, _RELATIONS[label.casefold()], relative.strip()
+    return text, "", ""
+
+
 PLACEHOLDER_STRINGS = frozenset(
     {
         "",
@@ -150,6 +204,8 @@ class HygieneResult:
     is_placeholder: bool = False
     last_only: bool = False
     is_organization: bool = False
+    relation: str = ""
+    relative: str = ""
 
 
 def normalize_unicode(text: str) -> str:
@@ -289,6 +345,12 @@ def _split_top_level_joint(text: str) -> list[str]:
     bracket_depth = 0
     in_double = False
     in_single = False
+    protected_slashes = {
+        i
+        for marker in _RELATION.finditer(text)
+        for i in range(marker.start(), marker.end())
+        if text[i] == "/"
+    }
     n = len(text)
 
     for i, ch in enumerate(text):
@@ -309,6 +371,8 @@ def _split_top_level_joint(text: str) -> list[str]:
             elif ch == "]" and bracket_depth > 0:
                 bracket_depth -= 1
             elif paren_depth == 0 and bracket_depth == 0 and ch in {"&", "/"}:
+                if i in protected_slashes:
+                    continue
                 if ch == "/":
                     # Skip "c/o" and "N/A".
                     before = text[:i].rstrip().lower()
@@ -354,6 +418,7 @@ def _split_joint(text: str) -> list[str]:
             for part in parts[1:]:
                 stripped_part, _ = _extract_matches(_RE_PARENS, part)
                 stripped_part, _ = _extract_matches(_RE_BRACKETS, stripped_part)
+                stripped_part, _, _ = _split_relation(stripped_part)
                 stripped_part = stripped_part.strip()
                 if is_placeholder(stripped_part):
                     continue
@@ -399,14 +464,17 @@ def normalize_raw_name(
     results: list[HygieneResult] = []
 
     for piece in slices:
-        text, paren_annots = _extract_matches(_RE_PARENS, piece)
+        if is_organization(piece):
+            subject, relation, relative = piece, "", ""
+        else:
+            subject, relation, relative = _split_relation(piece)
+        text, paren_annots = _extract_matches(_RE_PARENS, subject)
         text, bracket_annots = _extract_matches(_RE_BRACKETS, text)
         text, dq_nicks = _extract_matches(_RE_DOUBLE_QUOTED, text)
         text, sq_nicks = _extract_matches(_RE_SINGLE_QUOTED, text)
 
         annotations = [*paren_annots, *bracket_annots]
         nicknames = [*dq_nicks, *sq_nicks]
-
         text = _RE_APOS_PREFIX_SPACE.sub(r"\1'\2", text)
         text = _RE_COMMA_NO_SPACE.sub(", ", text)
         text = _RE_MULTI_SPACE.sub(" ", text).strip()
@@ -442,6 +510,8 @@ def normalize_raw_name(
                 is_placeholder=False,
                 last_only=last_only,
                 is_organization=is_organization(text),
+                relation=relation,
+                relative=relative,
             )
         )
 

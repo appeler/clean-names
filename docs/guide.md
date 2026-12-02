@@ -46,3 +46,23 @@ records = clean_name("García-López, María")
 assert records[0].census_last == "GARCIALOPEZ"
 assert records[0].surname_parts == ("GARCIA", "LOPEZ")
 ```
+
+## Labeled relatives
+
+Electoral records sometimes print a parent's or spouse's name alongside the
+candidate's. The cleaner recognizes the slash in a relationship label before
+it splits a joint entry into people. For example:
+
+```python
+from clean_names import clean_name
+
+(person,) = clean_name("Kanhiya Lal S/o Goutam Lal")
+assert (person.first, person.last) == ("Kanhiya", "Lal")
+assert (person.relation, person.relative) == ("son of", "Goutam Lal")
+```
+
+The supported labels are `S/O`, `D/O`, `W/O`, the English phrases
+`son of`, `daughter of`, `wife of`, and the Hindi labels `पुत्र`, `पुत्री`,
+and `पत्नी`. Uppercase and lowercase Latin letters, a zero for the O,
+and parenthesized or bracketed labels are accepted. The relative's name
+retains its spelling, including any quoted nickname in the relative's name. Both fields are empty strings on an unlabeled row.
