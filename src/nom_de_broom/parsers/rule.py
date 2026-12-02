@@ -4,9 +4,9 @@ from collections.abc import Sequence
 
 import nameparser
 
-from clean_names.hygiene import HygieneResult
-from clean_names.models import CleanedName
-from clean_names.parsers.base import ROMAN_NUMERALS, build_cleaned_name
+from nom_de_broom.hygiene import HygieneResult
+from nom_de_broom.models import CleanedName
+from nom_de_broom.parsers.base import ROMAN_NUMERALS, build_cleaned_name
 
 _COURTESY_TITLES = frozenset({"MR", "MS", "MRS"})
 _GENERATION_WORDS = frozenset({"JR", "SR", "II", "III", "IV"})

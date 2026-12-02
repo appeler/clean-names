@@ -6,10 +6,10 @@ from dataclasses import replace
 from itertools import islice
 from pathlib import Path
 
-from clean_names.hygiene import HygieneResult, normalize_raw_name
-from clean_names.hypocorisms import HypocorismTable, get_hypocorism_table
-from clean_names.models import CleanedName
-from clean_names.parsers import ParserBackend, resolve_parser
+from nom_de_broom.hygiene import HygieneResult, normalize_raw_name
+from nom_de_broom.hypocorisms import HypocorismTable, get_hypocorism_table
+from nom_de_broom.models import CleanedName
+from nom_de_broom.parsers import ParserBackend, resolve_parser
 
 OUTPUT_COLUMNS = [
     "uniqid",

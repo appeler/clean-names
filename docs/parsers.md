@@ -1,6 +1,6 @@
 # Parsers & escalation
 
-`clean-names` supports pluggable parser backends behind the `ParserBackend`
+`nom-de-broom` supports pluggable parser backends behind the `ParserBackend`
 protocol so you can stay fast and deterministic on easy rows while escalating
 only genuinely ambiguous inputs.
 
@@ -8,10 +8,10 @@ only genuinely ambiguous inputs.
 
 - **`NameparserBackend` (default):** Pure-Python rule parser built on
   `nameparser`. Fast (~50k–100k unique names/sec) with zero model downloads.
-- **`ParsernaamBackend` (`clean-names[ml]`):** Optional ML ordering model via
+- **`ParsernaamBackend` (`nom-de-broom[ml]`):** Optional ML ordering model via
   `parsernaam` that predicts whether an uncomma'd string is `first_last` or
   `last_first` and falls back to `NameparserBackend` below `ml_threshold`.
-- **`LLMParserBackend` (`clean-names[llm]`):** Structured JSON extraction via
+- **`LLMParserBackend` (`nom-de-broom[llm]`):** Structured JSON extraction via
   `gojiplus/batchlane` (`LLMParserBackend.from_batchlane(...)`) or
   `gojiplus/museclient` (`LLMParserBackend.from_museclient(...)`). Falls back
   to `NameparserBackend` if a row returns an empty or malformed response.
@@ -30,7 +30,7 @@ backends—only once per batch.
 ## Example
 
 ```python
-from clean_names import CascadeBackend, LLMParserBackend, clean_names
+from nom_de_broom import CascadeBackend, LLMParserBackend, clean_names
 
 llm = LLMParserBackend.from_batchlane("groq/llama-3.3-70b-versatile")
 cascade = CascadeBackend(escalator=llm)

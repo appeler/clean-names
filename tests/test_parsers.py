@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from clean_names import (
+from nom_de_broom import (
     NAME_PARSE_JSON_SCHEMA,
     NAME_PARSE_SYSTEM_PROMPT,
     CascadeBackend,

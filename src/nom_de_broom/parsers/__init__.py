@@ -1,14 +1,14 @@
 """Pluggable name parser backends (rule-based, ML, LLM, and cascade)."""
 
-from clean_names.parsers.base import ParserBackend
-from clean_names.parsers.cascade import CascadeBackend, CascadeStats, is_ambiguous
-from clean_names.parsers.llm import (
+from nom_de_broom.parsers.base import ParserBackend
+from nom_de_broom.parsers.cascade import CascadeBackend, CascadeStats, is_ambiguous
+from nom_de_broom.parsers.llm import (
     NAME_PARSE_JSON_SCHEMA,
     NAME_PARSE_SYSTEM_PROMPT,
     LLMParserBackend,
 )
-from clean_names.parsers.ml import ParsernaamBackend
-from clean_names.parsers.rule import NameparserBackend
+from nom_de_broom.parsers.ml import ParsernaamBackend
+from nom_de_broom.parsers.rule import NameparserBackend
 
 
 def resolve_parser(parser: str | ParserBackend = "nameparser") -> ParserBackend:

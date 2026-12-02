@@ -2,13 +2,13 @@
 
 from importlib.metadata import version
 
-from clean_names.core import (
+from nom_de_broom.core import (
     clean_csv,
     clean_name,
     clean_names,
     iter_clean_csv,
 )
-from clean_names.hygiene import (
+from nom_de_broom.hygiene import (
     HygieneResult,
     census_normalize,
     fold_to_ascii,
@@ -18,7 +18,7 @@ from clean_names.hygiene import (
     normalize_unicode,
     split_hybrid_surname,
 )
-from clean_names.hypocorisms import (
+from nom_de_broom.hypocorisms import (
     HypocorismTable,
     canonical_names,
     canonicalize_first_name,
@@ -27,8 +27,8 @@ from clean_names.hypocorisms import (
     load_hypocorism_table,
     load_hypocorisms_csv,
 )
-from clean_names.models import CleanedName
-from clean_names.parsers import (
+from nom_de_broom.models import CleanedName
+from nom_de_broom.parsers import (
     NAME_PARSE_JSON_SCHEMA,
     NAME_PARSE_SYSTEM_PROMPT,
     CascadeBackend,
@@ -41,7 +41,7 @@ from clean_names.parsers import (
     resolve_parser,
 )
 
-__version__ = version("clean-names")
+__version__ = version("nom-de-broom")
 
 __all__ = [
     "NAME_PARSE_JSON_SCHEMA",

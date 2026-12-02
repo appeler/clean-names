@@ -1,7 +1,7 @@
 """Bidirectional first-name hypocorism (nickname <-> canonical) tables.
 
 Ships curated English and Spanish mappings as typed JSON package data
-(``clean_names/data/hypocorisms.json``) loaded lazily on first use, and supports
+(``nom_de_broom/data/hypocorisms.json``) loaded lazily on first use, and supports
 loading larger CSVs built by ``scripts/build_hypocorisms.py`` or plain
 ``Canonical - Nick1, Nick2`` text files.
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Self
 
-from clean_names.hygiene import fold_to_ascii, normalize_unicode
+from nom_de_broom.hygiene import fold_to_ascii, normalize_unicode
 
 _RE_MAPPING_SEP = re.compile(r"\s+-\s*")
 _SUPPORTED_LANGUAGES = frozenset({"en", "es"})
@@ -134,7 +134,7 @@ def _load_packaged_table(
     dedup_only: bool,
     include_archaic: bool,
 ) -> HypocorismTable:
-    data_file = resources.files("clean_names.data").joinpath("hypocorisms.json")
+    data_file = resources.files("nom_de_broom.data").joinpath("hypocorisms.json")
     rows: list[dict[str, Any]] = json.loads(data_file.read_text(encoding="utf-8"))
     return _load_hypocorisms_rows(
         rows,
@@ -159,7 +159,7 @@ def get_hypocorism_table(
 
     Returns:
         Cached ``HypocorismTable`` loaded lazily from
-        ``clean_names/data/hypocorisms.json``.
+        ``nom_de_broom/data/hypocorisms.json``.
 
     Raises:
         ValueError: If an unsupported language code is requested.

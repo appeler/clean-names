@@ -1,13 +1,13 @@
 # Hypocorisms
 
-`clean-names` ships a curated English and Spanish hypocorism table as typed
-JSON package data (`clean_names/data/hypocorisms.json`), loaded lazily on first
+`nom-de-broom` ships a curated English and Spanish hypocorism table as typed
+JSON package data (`nom_de_broom/data/hypocorisms.json`), loaded lazily on first
 use and cached in memory.
 
 ## Forward, reverse, and safe canonicalization
 
 ```python
-from clean_names import (
+from nom_de_broom import (
     canonical_names,
     canonicalize_first_name,
     get_hypocorism_table,

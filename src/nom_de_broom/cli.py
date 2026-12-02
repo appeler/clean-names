@@ -1,10 +1,10 @@
-"""Command-line interface for clean-names."""
+"""Command-line interface for nom-de-broom."""
 
 import argparse
 from collections.abc import Sequence
 
-from clean_names import __version__
-from clean_names.core import clean_csv
+from nom_de_broom import __version__
+from nom_de_broom.core import clean_csv
 
 DEFAULT_OUTPUT = "cleaned_names.csv"
 
@@ -12,7 +12,7 @@ DEFAULT_OUTPUT = "cleaned_names.csv"
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(
-        prog="clean-names",
+        prog="nom-de-broom",
         description="Clean, parse, and deduplicate a CSV column of dirty human names.",
     )
     parser.add_argument(

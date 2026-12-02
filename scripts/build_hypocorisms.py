@@ -25,7 +25,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from clean_names.hygiene import fold_to_ascii, normalize_unicode
+from nom_de_broom.hygiene import fold_to_ascii, normalize_unicode
 
 LANG_NAMES: Mapping[str, str] = {
     "en": "English",

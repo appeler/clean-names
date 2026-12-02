@@ -8,10 +8,10 @@ import json
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Self
 
-from clean_names.hygiene import HygieneResult
-from clean_names.models import CleanedName
-from clean_names.parsers.base import ParserBackend, build_cleaned_name
-from clean_names.parsers.rule import NameparserBackend
+from nom_de_broom.hygiene import HygieneResult
+from nom_de_broom.models import CleanedName
+from nom_de_broom.parsers.base import ParserBackend, build_cleaned_name
+from nom_de_broom.parsers.rule import NameparserBackend
 
 NAME_PARSE_SYSTEM_PROMPT = (
     "You parse a single human name into structured components. "
@@ -146,7 +146,7 @@ class LLMParserBackend:
         except ImportError as exc:
             raise ImportError(
                 "LLMParserBackend.from_batchlane requires batchlane. "
-                "Install it with: uv add 'clean-names[llm]' or pip install batchlane"
+                "Install it with: uv add 'nom-de-broom[llm]' or pip install batchlane"
             ) from exc
 
         def _run(prompts: Sequence[str]) -> list[Mapping[str, Any] | str | None]:

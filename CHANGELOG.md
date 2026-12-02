@@ -1,8 +1,11 @@
 # Changelog
 
-All notable changes to `clean-names` are documented in this file.
+All notable changes to Nom de Broom are documented in this file.
 
 ## [Unreleased]
+
+- Renamed `clean-names` to Nom de Broom. The command and distribution are
+  `nom-de-broom`. Import the same functions from `nom_de_broom`.
 
 - Extract explicitly labeled relatives from personal names. The Python records
   expose `relation` and `relative`. The CSV writer adds `Relation` and

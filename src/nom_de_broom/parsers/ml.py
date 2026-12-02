@@ -5,10 +5,10 @@ from dataclasses import replace
 from math import isfinite
 from typing import Any
 
-from clean_names.hygiene import HygieneResult
-from clean_names.models import CleanedName
-from clean_names.parsers.base import ParserBackend, build_cleaned_name
-from clean_names.parsers.rule import NameparserBackend
+from nom_de_broom.hygiene import HygieneResult
+from nom_de_broom.models import CleanedName
+from nom_de_broom.parsers.base import ParserBackend, build_cleaned_name
+from nom_de_broom.parsers.rule import NameparserBackend
 
 
 def _load_parsernaam() -> tuple[Any, Callable[..., Any]]:
@@ -18,7 +18,7 @@ def _load_parsernaam() -> tuple[Any, Callable[..., Any]]:
     except ImportError as exc:
         raise ImportError(
             "ParsernaamBackend requires the optional ML dependencies. "
-            "Install them with: uv add 'clean-names[ml]' or pip install parsernaam"
+            "Install them with: uv add 'nom-de-broom[ml]' or pip install parsernaam"
         ) from exc
     return pd, parse_names
 
