@@ -89,6 +89,9 @@ def test_relative_keeps_its_own_nickname_and_notes():
         (person,) = clean_name(name)
         assert person.nickname == "Sonny"
         assert person.relative == 'Ram "Babu" Singh'
+    for quoted in ('"Babu" Singh', "'Babu' Singh"):
+        (person,) = clean_name(f"Manoj S/O {quoted}")
+        assert (person.first, person.nickname, person.relative) == ("Manoj", "", quoted)
     (person,) = clean_name("Manoj S/o Ram [Babu] Singh")
     assert person.relative == "Ram [Babu] Singh"
     assert person.annotations == ()

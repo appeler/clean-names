@@ -58,7 +58,7 @@ _RELATIONS = {
 _RELATION = re.compile(
     r"(?<![\w/])(?:/\s*)?(?:(?P<code>[SDW])\s*/\s*[O0]|"
     r"(?P<word>son|daughter|wife)\s+of|(?P<hindi>पुत्री?|पत्नी))"
-    r"(?:\s*[.:-]\s*|\s+)(?=[^\W\d_])",
+    r"(?:\s*[.:-]\s*|\s+)(?=[\"']?[^\W\d_])",
     re.IGNORECASE,
 )
 
