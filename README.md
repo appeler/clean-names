@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/appeler/nom-de-broom/actions/workflows/ci.yml/badge.svg)](https://github.com/appeler/nom-de-broom/actions/workflows/ci.yml)
 [![Docs](https://github.com/appeler/nom-de-broom/actions/workflows/docs.yml/badge.svg)](https://github.com/appeler/nom-de-broom/actions/workflows/docs.yml)
+[![PyPI downloads](https://img.shields.io/pepy/dt/nom-de-broom)](https://pypi.org/project/nom-de-broom/)
 
 Clean, normalize, parse, and deduplicate lists of dirty human names in CSV files or Python.
 
@@ -116,6 +117,17 @@ with different named fathers retain separate rows. See the
 ## Application
 
 Originally built to clean candidate names in CF-Scores from the [Database on Ideology, Money in Politics, and Elections (DIME)](http://data.stanford.edu/dime). The processed dataset is archived on [Harvard Dataverse](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/28949).
+
+<!-- adjacent:start -->
+
+## 🔗 Adjacent Repositories
+
+- [appeler/parsernaam](https://github.com/appeler/parsernaam) — AI name parsing. Predict first or last name using a DL model.
+- [appeler/search-names](https://github.com/appeler/search-names) — Search a long list of names \(patterns\) in a large text corpus systematically and quickly
+
+_Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
+
+<!-- adjacent:end -->
 
 ## License
 
